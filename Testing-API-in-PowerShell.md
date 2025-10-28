@@ -1,5 +1,5 @@
-$baseUrl = "http://localhost:5148"
-$testEndpoint = "/Products?pageSize=10"
+$baseUrl = "http://localhost:5294"
+$testEndpoint = "/product?pageSize=10"
 $fullUrl = $baseUrl + $testEndpoint;
 
 $response = Invoke-WebRequest -Uri $fullUrl -Headers @{"Accept" = "application/json"}
