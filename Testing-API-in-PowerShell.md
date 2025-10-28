@@ -2,7 +2,13 @@ $baseUrl = "http://localhost:5294"
 $testEndpoint = "/product?pageSize=10"
 $fullUrl = $baseUrl + $testEndpoint;
 
-$response = Invoke-WebRequest -Uri $fullUrl -Headers @{"Accept" = "application/json"}
+$params = @{
+    Uri = $fullUrl
+    Headers = @{
+        "Accept" = "application/json"
+    }
+}
+$response = Invoke-WebRequest @params
 
 $xPaginationHeader = $response.Headers["X-Pagination"]
 $xPagination = $xPaginationHeader | ConvertFrom-Json 
