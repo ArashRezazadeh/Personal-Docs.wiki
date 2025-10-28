@@ -10,7 +10,7 @@ Key differences:
 
 * Records are primarily for data storage, classes for behavior and complex logic
 
-Example: 
+Example of Record: 
 =================================================================
 record Person(string Name, int Age);
 
@@ -21,6 +21,7 @@ var person2 = new Person("John", 25);
 // They are EQUAL because properties have same values
 Console.WriteLine(person1 == person2); // True
 
+Example of Class : 
 =================================================================
 class PersonClass 
 {
