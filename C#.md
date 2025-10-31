@@ -70,3 +70,27 @@ provides access to the current HTTP request/response context
 
     $jsonContent | Format-Table -AutoSize | Out-String | Write-Host
 
+# What is a Dapper Type Handler?
+Dapper is a micro-ORM that maps database results to C# objects. When it encounters a type it doesn't know how to handle automatically, or when you need custom conversion logic, you can create a type handler.
+
+### When You Would Use This:
+1. Database stores GUIDs as strings (VARCHAR) but C# uses Guid
+2. Legacy databases with non-standard GUID formats
+3. Cross-database compatibility where some databases handle GUIDs differently
+
+### How This GuidHandler Works:
+    using Dapper;
+    using System.Data;
+
+    public class GuidTypeHandler : SqlMapper.TypeHandler<Guid>
+    {
+      public override void SetValue(IDbDataParameter parameter, Guid value)
+      {
+          parameter.Value = value.ToString();
+      }
+                       
+      public override Guid Parse(object value)
+      {
+          return Guid.Parse((string)value);
+      }
+    }
