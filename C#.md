@@ -46,3 +46,5 @@ provides access to the current HTTP request/response context
 * Service providers (for dependency injection)
 
 * TraceIdentifier - a unique identifier for the request
+
+# Testing API in PowerShell
