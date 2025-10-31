@@ -23,3 +23,11 @@ Wrapper, not copy: It doesn't create a new list - it wraps the existing list wit
 * Returning collections from public API methods
 * Sharing data between components where modification should be prevented
 * Working with immutable data transfer objects (DTOs)
+
+
+
+
+
+
+***
+# Context.HttpContext
