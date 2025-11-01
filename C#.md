@@ -70,6 +70,20 @@ provides access to the current HTTP request/response context
 
     $jsonContent | Format-Table -AutoSize | Out-String | Write-Host
 
+
+another way to doing that:
+
+    $body = @{
+        FullName = "Garry Cabrera"
+        Email = "garry@example.com"
+        EventName = "C# Conference"
+        EventDate = "2025-12-01"
+        ConfirmEmail = "garry@example.com"
+        DaysAttending = 5
+      }
+     $jsonBody = $body | ConvertTo-Json
+     Invoke-RestMethod -Uri 'http://localhost:5217/api
+
 # What is a Dapper Type Handler?
 Dapper is a micro-ORM that maps database results to C# objects. When it encounters a type it doesn't know how to handle automatically, or when you need custom conversion logic, you can create a type handler.
 
