@@ -161,3 +161,19 @@ For each page request, the Next.js server dynamically generates the complete HTM
 
 ### The Hydration Process: 
 After sending the initial HTML, Next.js injects and loads its JavaScript. This process, called hydration, "attaches" React to the server-generated HTML, making the static page interactive.
+
+# Drawbacks of SSR
+### Higher Cost and Maintenance
+* Requires a Server: Unlike Client-Side Rendering (CSR) or Static Site Generation (SSG), you cannot deploy an SSR app to a free or cheap static hosting service (like Vercel or Netlify's static tiers).
+ 
+* Server Workload: The server must dynamically generate (re-render) the HTML for every page request, which increases the computational load.
+
+* Higher Maintenance: You are responsible for maintaining and scaling this server, leading to higher costs and operational complexity.
+
+###  Performance and Latency
+* Slower Page Navigation: Moving between two SSR pages is slower than between CSR or statically generated pages because each navigation requires a full round-trip to the server to fetch the newly rendered HTML.
+
+* Added Latency per Request: If a page needs data from an external API or database, the server must wait for that data to be fetched on every single request before it can send the page to the user. This introduces latency.
+
+
+<div class="ds-scroll-area _1210dd7 c03cafe9"><div class="ds-scroll-area__gutters" style="position: sticky; top: 0px; left: 0px; right: 0px; height: 0px; --container-height: 208px;"><div class="ds-scroll-area__horizontal-gutter" style="left: 0px; right: 0px; top: calc(var(--container-height) - 12px); height: 8px;"><div class="ds-scroll-area__horizontal-bar" style="display: none;"></div></div><div class="ds-scroll-area__vertical-gutter" style="right: 0px; top: 8px; bottom: calc(0px - var(--container-height) + 8px); width: 8px;"><div class="ds-scroll-area__vertical-bar" style="display: none;"></div></div></div><table><thead><tr><th><span>Aspect</span></th><th><span>Drawback of SSR</span></th></tr></thead><tbody><tr><td><strong><span>Cost</span></strong></td><td><span>More expensive hosting; requires a running server.</span></td></tr><tr><td><strong><span>Maintenance</span></strong></td><td><span>Higher server maintenance and scaling effort.</span></td></tr><tr><td><strong><span>Performance</span></strong></td><td><span>Slower navigation between pages and potential latency from data fetching on every request.</span></td></tr></tbody></table></div>
