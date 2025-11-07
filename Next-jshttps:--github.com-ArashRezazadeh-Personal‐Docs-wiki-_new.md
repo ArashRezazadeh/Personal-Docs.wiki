@@ -177,3 +177,22 @@ After sending the initial HTML, Next.js injects and loads its JavaScript. This p
 
 
 <div class="ds-scroll-area _1210dd7 c03cafe9"><div class="ds-scroll-area__gutters" style="position: sticky; top: 0px; left: 0px; right: 0px; height: 0px; --container-height: 208px;"><div class="ds-scroll-area__horizontal-gutter" style="left: 0px; right: 0px; top: calc(var(--container-height) - 12px); height: 8px;"><div class="ds-scroll-area__horizontal-bar" style="display: none;"></div></div><div class="ds-scroll-area__vertical-gutter" style="right: 0px; top: 8px; bottom: calc(0px - var(--container-height) + 8px); width: 8px;"><div class="ds-scroll-area__vertical-bar" style="display: none;"></div></div></div><table><thead><tr><th><span>Aspect</span></th><th><span>Drawback of SSR</span></th></tr></thead><tbody><tr><td><strong><span>Cost</span></strong></td><td><span>More expensive hosting; requires a running server.</span></td></tr><tr><td><strong><span>Maintenance</span></strong></td><td><span>Higher server maintenance and scaling effort.</span></td></tr><tr><td><strong><span>Performance</span></strong></td><td><span>Slower navigation between pages and potential latency from data fetching on every request.</span></td></tr></tbody></table></div>
+
+
+# 'next/dynamic'
+        const Highlight = dynamic(
+            () => import('../components/Highlight'),
+            { ssr: false }
+        ); 
+
+This code dynamically imports the Highlight component and disables Server-Side Rendering (SSR) for it, forcing it to render only on the client-side.
+### When to Use This Pattern
+* Uses browser APIs like window, document, localStorage
+
+* Depends on screen size/viewport
+
+* Uses third-party libraries that need the DOM
+
+* Is heavy and you want to load it only when needed
+
+<table><thead><tr><th><span>Setting</span></th><th><span>Result</span></th><th><span>Use Case</span></th></tr></thead><tbody><tr><td><code>ssr: false</code></td><td><span>Client-only, safe for browser APIs</span></td><td><span>Components needing </span><code>window</code><span>, </span><code>document</code><span>, etc.</span></td></tr><tr><td><code>ssr: true</code></td><td><span>Renders on server + client</span></td><td><span>SSR-compatible components, SEO content</span></td></tr></tbody></table>
