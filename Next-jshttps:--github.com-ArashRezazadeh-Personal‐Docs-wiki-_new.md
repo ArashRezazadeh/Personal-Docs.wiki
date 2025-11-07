@@ -239,3 +239,210 @@ Nesting dynamic segments works exactly as you'd expect by creating nested folder
                 </div>
             );
         }
+
+### Cumulative Layout Shift (CLS) 
+ CLS tracks how much your webpage content "jumps around" while loading.
+
+**What causes CLS:**
+
+* Images without dimensions (width/height)
+
+* Ads, embeds, or iframes without reserved space
+
+* Dynamically injected content
+
+* Fonts that cause text reflow
+
+* Actions that push existing content down/up
+
+Good CLS score: ≤ 0.1
+Poor CLS score: > 0.25
+
+**How to fix CLS:**
+
+* Always set width and height on images/videos
+
+* Reserve space for ads/embeds
+
+* Use transform instead of properties that affect layout
+
+* Preload web fonts
+
+* Avoid inserting content above existing content
+
+
+### Handling metadat
+**Core Problem:**
+* Web pages need dynamic HTML titles, meta tags, and Open Graph data for SEO and social media sharing.
+
+* Without them, search engines penalize sites and the user experience suffers.
+
+**The Solution in Next.js:**
+
+Next.js provides a built-in Head component.
+
+**Key Functionality:**
+
+* It allows you to update the HTML <head> section from any component.
+
+* This enables dynamic updates to metadata, links, and scripts at runtime based on user navigation.
+
+Immediate Example:
+
+The most common use is to dynamically set the HTML <title> tag.
+**1. Basic Page Title Example**
+            // pages/about.js
+            import Head from 'next/head'
+
+            export default function About() {
+                return (
+                    <div>
+                    <Head>
+                        <title>About Us - Our Company</title>
+                        <meta name="description" content="Learn more about our company mission and team" />
+                    </Head>
+                    
+                    <h1>About Page Content</h1>
+                    {/* ... rest of your component */}
+                    </div>
+                )
+            }
+
+
+**2. Dynamic Title Based on Data**
+        // pages/products/[id].js
+        import Head from 'next/head'
+        import { useRouter } from 'next/router'
+
+        export default function Product({ product }) {
+            const router = useRouter()
+            
+            if (router.isFallback) {
+                return <div>Loading...</div>
+            }
+
+            return (
+                <div>
+                <Head>
+                    <title>{product.name} - Our Store</title>
+                    <meta name="description" content={product.description} />
+                </Head>
+                
+                <h1>{product.name}</h1>
+                <p>{product.description}</p>
+                </div>
+            )
+        }   
+
+**3. Open Graph Tags for Social Media**
+        // pages/blog/[slug].js
+        import Head from 'next/head'
+
+        export default function BlogPost({ post }) {
+            return (
+                <div>
+                <Head>
+                    <title>{post.title}</title>
+                    <meta name="description" content={post.excerpt} />
+                    
+                    {/* Open Graph tags */}
+                    <meta property="og:title" content={post.title} />
+                    <meta property="og:description" content={post.excerpt} />
+                    <meta property="og:image" content={post.thumbnail} />
+                    <meta property="og:url" content={`https://yoursite.com/blog/${post.slug}`} />
+                    <meta property="og:type" content="article" />
+                    
+                    {/* Twitter Card */}
+                    <meta name="twitter:card" content="summary_large_image" />
+                    <meta name="twitter:title" content={post.title} />
+                    <meta name="twitter:description" content={post.excerpt} />
+                    <meta name="twitter:image" content={post.thumbnail} />
+                </Head>
+                
+                <article>
+                    <h1>{post.title}</h1>
+                    <div dangerouslySetInnerHTML={{ __html: post.content }} />
+                </article>
+                </div>
+            )
+        }
+
+**4. Reusable Head Component**
+            // components/SeoHead.js
+            import Head from 'next/head'
+
+            export default function SeoHead({ 
+                title = 'Default Site Title',
+                description = 'Default site description',
+                image = '/default-image.jpg',
+                url = '',
+                type = 'website'
+            }) {
+                return (
+                    <Head>
+                    <title>{title}</title>
+                    <meta name="description" content={description} />
+                    
+                    <meta property="og:title" content={title} />
+                    <meta property="og:description" content={description} />
+                    <meta property="og:image" content={image} />
+                    <meta property="og:url" content={url} />
+                    <meta property="og:type" content={type} />
+                    
+                    <meta name="twitter:card" content="summary_large_image" />
+                    <meta name="twitter:title" content={title} />
+                    <meta name="twitter:description" content={description} />
+                    <meta name="twitter:image" content={image} />
+                    </Head>
+                )
+            }
+
+
+# Next.js _app.js and _document.js Overview - (App router - layout.js and page.js )
+Think of _app.js as the master component or the layout wrapper for all the pages in your application.
+
+* What it does: When you navigate between pages (e.g., from /about to /contact), Next.js doesn't tear down the entire app. Instead, it uses this _app component as a persistent shell and swaps out the page-specific content inside it.
+
+* Runs On: Both the server and the client.
+
+        // pages/_app.js or app/_app.js (depending on Pages Router or App Router)
+        import '../styles/globals.css'; // Import global styles
+
+        // This `Component` prop is the active page being rendered.
+        // The `pageProps` are the initial props for that page.
+        export default function MyApp({ Component, pageProps }) {
+            return (
+                <div>
+                <NavBar /> {/* This will appear on every page */}
+                <Component {...pageProps} /> {/* This is the current page */}
+                <Footer /> {/* This will also appear on every page */}
+                </div>
+            );
+        }
+
+Think of _document.js as the custom template for the initial, static HTML that is sent from the server. It's the foundation that your React app gets injected into.
+
+* What it does: It allows you to override the default HTML document structure. It's only rendered on the server and is not used for client-side interactivity.
+
+* Runs On: Server only.
+
+**Important Note: App Router (Next.js 13+)**
+With the introduction of the App Router in Next.js 13, the roles of these files have been reimagined using a file-system based routing with special layout.js and page.js files.
+
+The functionality of _app.js is now handled by the root app/layout.js file.
+
+The functionality of _document.js is now mostly handled by the same root app/layout.js file, as you directly export an HTML structure.
+
+However, understanding _app.js and _document.js is still essential for working with the older (and still fully supported) Pages Router and provides a solid foundation for understanding how Next.js works under the hood.
+
+
+# Design Concepts (in Next.js Context)
+The overarching principles for building the application. In Next.js, this heavily involves:
+
+**Component-Based Architecture:** Building the UI with reusable components (atoms, molecules, organisms).
+
+**File-Based Routing:** Using the pages/ or app/ directory structure to define routes.
+
+**Rendering Strategies:** Choosing the right data fetching method (SSR, SSG, ISR) for performance and SEO.
+
+
