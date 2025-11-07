@@ -200,7 +200,7 @@ This code dynamically imports the Highlight component and disables Server-Side R
 
 # Dynamic Routes in the App Router
 In the App Router, you create a folder with square brackets and place a page.js file inside it.
-
+### Basic Dynamic Segment (Replacing [slug].js)
 * File Path: app/posts/[slug]/page.js
 
 * Matches URLs: /posts/first-post, /posts/learn-react, /posts/anything
@@ -219,3 +219,23 @@ In the App Router, you create a folder with square brackets and place a page.js 
             );
         }
 
+### Nested Dynamic Segments (Replacing [date]/[slug].js)
+Nesting dynamic segments works exactly as you'd expect by creating nested folders.
+
+* File Path: app/posts/[date]/[slug]/page.js
+
+* Matches URLs: /posts/2021-01-01/my-first-post, /posts/2023-10-31/halloween-special
+
+        // app/posts/[date]/[slug]/page.js
+
+        export default function DetailedPostPage({ params }) {
+            // The `params` object now contains both dynamic segments
+            const { date, slug } = params;
+
+            return (
+                <div>
+                <h1>Post: {slug}</h1>
+                <p>Published on: {date}</p>
+                </div>
+            );
+        }
