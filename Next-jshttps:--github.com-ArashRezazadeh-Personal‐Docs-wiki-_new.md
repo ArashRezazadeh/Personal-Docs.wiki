@@ -196,3 +196,26 @@ This code dynamically imports the Highlight component and disables Server-Side R
 * Is heavy and you want to load it only when needed
 
 <table><thead><tr><th><span>Setting</span></th><th><span>Result</span></th><th><span>Use Case</span></th></tr></thead><tbody><tr><td><code>ssr: false</code></td><td><span>Client-only, safe for browser APIs</span></td><td><span>Components needing </span><code>window</code><span>, </span><code>document</code><span>, etc.</span></td></tr><tr><td><code>ssr: true</code></td><td><span>Renders on server + client</span></td><td><span>SSR-compatible components, SEO content</span></td></tr></tbody></table>
+
+
+# Dynamic Routes in the App Router
+In the App Router, you create a folder with square brackets and place a page.js file inside it.
+
+* File Path: app/posts/[slug]/page.js
+
+* Matches URLs: /posts/first-post, /posts/learn-react, /posts/anything
+
+        // app/posts/[slug]/page.js
+
+        export default function PostPage({ params }) {
+            // The `params` object contains the dynamic segment(s)
+            const { slug } = params;
+
+            return (
+                <div>
+                <h1>Blog Post: {slug}</h1>
+                <p>This is the content for the post with the slug: "{slug}".</p>
+                </div>
+            );
+        }
+
