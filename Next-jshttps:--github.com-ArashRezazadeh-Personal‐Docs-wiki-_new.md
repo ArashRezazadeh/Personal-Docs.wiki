@@ -148,3 +148,16 @@
             }
             return data!;
         }
+
+
+
+# Core Concept of SSR
+### SSR is the Oldest Web Technique:
+ It's not new. Traditional server-side languages (PHP, Ruby, Python) have always worked this way by rendering HTML on the server before sending it to the browser.
+
+## How Next.js Uses SSR
+### Dynamic HTML per Request:
+For each page request, the Next.js server dynamically generates the complete HTML.
+
+### The Hydration Process: 
+After sending the initial HTML, Next.js injects and loads its JavaScript. This process, called hydration, "attaches" React to the server-generated HTML, making the static page interactive.
