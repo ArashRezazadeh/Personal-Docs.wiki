@@ -1,3 +1,15 @@
+# Reinstall all packages in Next.js project
+
+ 1. Remove node_modules:     rm -r node_modules
+
+ 2. Remove package-lock.json:   rm package-lock.json
+
+ 3. Clean npm cache:    npm cache clean --force
+
+ 4. Fresh install: 
+   npm install
+
+
 # Login Method
 1. useSWRMutation
 2. api/login
