@@ -554,3 +554,23 @@ The overarching principles for building the application. In Next.js, this heavil
                 userName: state.user.data.name,
                 theme: state.ui.settings.theme
             }), shallowEqual);
+
+
+# Static Generation (SSG) VS Dynamic Generation (SSR)
+**Static Generation (SSG):**
+When: At build time
+What: HTML is pre-built
+Performance: 🚀 Blazing fast
+SEO: ✅ Perfect (HTML ready instantly for crawlers)
+Use for: Blog posts, docs, marketing pages
+
+**Dynamic Generation (SSR):**
+When: On each request
+What: HTML is built fresh
+Performance: ⚡ Fast (but slower than SSG)
+SEO: ✅ Excellent (fresh content for crawlers)
+Use for: User dashboards, personalized pages, real-time data
+
+**Memory Hook:**
+SSG = Printed book (ready in advance)
+SSR = Live cooking (made to order)
