@@ -586,3 +586,15 @@ The overarching principles for building the application. In Next.js, this heavil
 **Memory Hook:**
 * SSG = Printed book (ready in advance)
 * SSR = Live cooking (made to order)
+
+# Why Are We Talking about Cookies? 
+ Cookies are a good solution for storing session data. We could use different 
+browser features, such as localStorage, sessionStorage, or even 
+indexedDB. The problem is, everyone could steal this data by just injecting 
+a malicious script into your web page. When dealing with cookies, we can (and 
+we should) set an httpOnly flag to true to make cookies available on the 
+server side only. That adds an extra layer of security when storing this data. 
+Even though we should be aware that every user can have access to cookies by 
+inspecting them using the dev tools provided by modern browsers, we should 
+never share sensitive information there.
+
