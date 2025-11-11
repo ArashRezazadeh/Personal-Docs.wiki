@@ -598,3 +598,28 @@ Even though we should be aware that every user can have access to cookies by
 inspecting them using the dev tools provided by modern browsers, we should 
 never share sensitive information there.
 
+
+#  Testing Next.js
+**Unit testing:**
+These tests aim to make sure that every single function in your code 
+is working. They do that by testing the codebase's functions individually against 
+correct and incorrect inputs, asserting their results and possible errors to ensure 
+they're working expected.
+
+**End-to-end testing:**
+This testing strategy reproduces a typical user interaction with 
+your application, ensuring that the app responds with a specific output once a 
+given action occurs, just like we would do by testing the website manually on a web 
+browser. For instance, if we build a form, we want to automatically guarantee that it is 
+working correctly, validating the input, and performing a specific action on the form's 
+submission. Also, we want to test that the user interface is rendering as we intended 
+by using particular CSS classes, mounting certain HTML elements, and so on.
+
+**Integration testing:**
+In this case, we want to ensure that separate parts of our 
+application, such as functions and modules, are cohesively working together. 
+For instance, we want to assert that composing two functions results in a certain 
+output, and so on. Unlike unit tests, where we test our functions individually, with 
+integration tests, we ensure that a whole group of aggregated functions and modules 
+are producing a correct output when given a different set of inputs
+
