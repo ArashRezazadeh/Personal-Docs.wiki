@@ -623,3 +623,421 @@ output, and so on. Unlike unit tests, where we test our functions individually, 
 integration tests, we ensure that a whole group of aggregated functions and modules 
 are producing a correct output when given a different set of inputs
 
+# Create a Browser DbContext for Web app: 
+* install this package: idb
+
+**appContext.ts: **
+
+        // Store the database instance globally
+        let dbInstance = null;
+
+        // NOTE : you have to create new object here if you want to use
+        export enum indexDbObject {
+          cached_img = "cached_img",
+        }
+
+        export const initializeDB = async () => {
+          if (dbInstance) return dbInstance; // Return the existing instance if it exists
+
+          dbInstance = await openDB("App_DB", 1, {
+            upgrade(db) {
+              if (!db.objectStoreNames.contains(indexDbObject.cached_img)) {
+                db.createObjectStore(indexDbObject.cached_img, {
+                  keyPath: "id",
+                  autoIncrement: true,
+                });
+              }
+            },
+          });
+
+          return dbInstance;
+        };
+
+**repository.ts:**
+        import { indexDbObject, initializeDB } from "./appContext";
+
+        const getDB = async () => {
+          const db = await initializeDB();
+          return db;
+        };
+
+        export const appRepository = {
+          async addFile(file, objectName): Promise<{ id: number; name: string }> {
+            const db = await getDB();
+            const id = await db.add(objectName, {
+              name: file.name,
+              type: file.type,
+              content: file,
+            });
+
+            return {
+              id,
+              name: file.name,
+            };
+          },
+
+          async getFile(id) {
+            const db = await getDB();
+            const file = await db.get(indexDbObject.cached_img, id);
+
+            return file;
+          },
+
+          async getAllFiles(objectName) {
+            const db = await getDB();
+            const files = await db.getAll(objectName);
+
+            return files;
+          },
+
+          async updateFile(id, updatedData, objectName) {
+            const db = await getDB();
+            const file = await db.get(objectName, id);
+            if (file) {
+              await db.put(objectName, { ...file, ...updatedData });
+            }
+          },
+
+          async deleteFile(id, objectName) {
+            const db = await getDB();
+            await db.delete(indexDbObject.cached_img, objectName);
+          },
+        };
+
+customeSerive.ts: 
+                import { indexDbObject } from "../appContext";
+                import { appRepository } from "../repository";
+
+                // Interface for cached image data
+                export interface CachedImage {
+                id?: number;
+                name: string;
+                type: string;
+                content: File;
+                size: number;
+                lastAccessed?: Date;
+                createdAt: Date;
+                }
+
+                // Service response interfaces
+                export interface AddImageResponse {
+                id: number;
+                name: string;
+                success: boolean;
+                message?: string;
+                }
+
+                export interface GetImageResponse {
+                image: CachedImage | null;
+                success: boolean;
+                message?: string;
+                }
+
+                export interface GetAllImagesResponse {
+                images: CachedImage[];
+                success: boolean;
+                totalCount: number;
+                totalSize: number;
+                }
+
+                export interface DeleteImageResponse {
+                success: boolean;
+                message?: string;
+                }
+
+                export interface ServiceError {
+                success: false;
+                message: string;
+                error?: unknown;
+                }
+
+                export const imageCacheService = {
+                /**
+                 * Add an image file to the cache
+                 */
+                add: async (file: File): Promise<AddImageResponse> => {
+                    try {
+                    // Validate input
+                    if (!file) {
+                        throw new Error("File is required");
+                    }
+
+                    if (!file.type.startsWith("image/")) {
+                        throw new Error("File must be an image");
+                    }
+
+                    // Check file size (optional: limit to 10MB)
+                    const maxSize = 10 * 1024 * 1024; // 10MB
+                    if (file.size > maxSize) {
+                        throw new Error(
+                        `File size must be less than ${maxSize / 1024 / 1024}MB`
+                        );
+                    }
+
+                    // Prepare image data with metadata
+                    const imageData = {
+                        name: file.name,
+                        type: file.type,
+                        content: file,
+                        size: file.size,
+                        createdAt: new Date(),
+                        lastAccessed: new Date(),
+                    };
+
+                    // Add to repository
+                    const result = await appRepository.addFile(
+                        imageData,
+                        indexDbObject.cached_img
+                    );
+
+                    return {
+                        id: result.id,
+                        name: result.name,
+                        success: true,
+                        message: "Image cached successfully",
+                    };
+                    } catch (error) {
+                    console.error("Error adding image to cache:", error);
+                    return {
+                        id: -1,
+                        name: file?.name || "unknown",
+                        success: false,
+                        message:
+                        error instanceof Error ? error.message : "Failed to cache image",
+                    };
+                    }
+                },
+
+                /**
+                 * Get an image by ID
+                 */
+                get: async (id: number): Promise<GetImageResponse> => {
+                    try {
+                    if (!id || id <= 0) {
+                        throw new Error("Valid ID is required");
+                    }
+
+                    const image = await appRepository.getFile(id);
+
+                    if (!image) {
+                        return {
+                        image: null,
+                        success: false,
+                        message: "Image not found",
+                        };
+                    }
+
+                    // Update last accessed time
+                    await appRepository.updateFile(
+                        id,
+                        { lastAccessed: new Date() },
+                        indexDbObject.cached_img
+                    );
+
+                    return {
+                        image: image as CachedImage,
+                        success: true,
+                        message: "Image retrieved successfully",
+                    };
+                    } catch (error) {
+                    console.error("Error getting image from cache:", error);
+                    return {
+                        image: null,
+                        success: false,
+                        message:
+                        error instanceof Error ? error.message : "Failed to retrieve image",
+                    };
+                    }
+                },
+
+                /**
+                 * Get all cached images
+                 */
+                getAll: async (): Promise<GetAllImagesResponse> => {
+                    try {
+                    const files = await appRepository.getAllFiles(indexDbObject.cached_img);
+                    const images = files as CachedImage[];
+
+                    const totalSize = images.reduce(
+                        (sum, image) => sum + (image.size || 0),
+                        0
+                    );
+
+                    return {
+                        images,
+                        success: true,
+                        totalCount: images.length,
+                        totalSize,
+                    };
+                    } catch (error) {
+                    console.error("Error getting all images from cache:", error);
+                    return {
+                        images: [],
+                        success: false,
+                        totalCount: 0,
+                        totalSize: 0,
+                    };
+                    }
+                },
+
+                /**
+                 * Update an existing cached image
+                 */
+                update: async (
+                    id: number,
+                    updatedData: Partial<CachedImage>
+                ): Promise<AddImageResponse> => {
+                    try {
+                    if (!id || id <= 0) {
+                        throw new Error("Valid ID is required");
+                    }
+
+                    // Check if image exists
+                    const existingImage = await appRepository.getFile(id);
+                    if (!existingImage) {
+                        throw new Error("Image not found");
+                    }
+
+                    // Prepare update data
+                    const updateData = {
+                        ...updatedData,
+                        lastAccessed: new Date(),
+                    };
+
+                    await appRepository.updateFile(id, updateData, indexDbObject.cached_img);
+
+                    return {
+                        id,
+                        name: updatedData.name || existingImage.name,
+                        success: true,
+                        message: "Image updated successfully",
+                    };
+                    } catch (error) {
+                    console.error("Error updating image in cache:", error);
+                    return {
+                        id,
+                        name: "unknown",
+                        success: false,
+                        message:
+                        error instanceof Error ? error.message : "Failed to update image",
+                    };
+                    }
+                },
+
+                /**
+                 * Delete an image from cache
+                 */
+                delete: async (id: number): Promise<DeleteImageResponse> => {
+                    try {
+                    if (!id || id <= 0) {
+                        throw new Error("Valid ID is required");
+                    }
+
+                    await appRepository.deleteFile(id, indexDbObject.cached_img);
+
+                    return {
+                        success: true,
+                        message: "Image deleted successfully",
+                    };
+                    } catch (error) {
+                    console.error("Error deleting image from cache:", error);
+                    return {
+                        success: false,
+                        message:
+                        error instanceof Error ? error.message : "Failed to delete image",
+                    };
+                    }
+                },
+
+                /**
+                 * Clear all cached images
+                 */
+                clearAll: async (): Promise<DeleteImageResponse> => {
+                    try {
+                    const allImages = await appRepository.getAllFiles(
+                        indexDbObject.cached_img
+                    );
+
+                    // Delete all images one by one
+                    const deletePromises = allImages.map((image: CachedImage) =>
+                        appRepository.deleteFile(image.id!, indexDbObject.cached_img)
+                    );
+
+                    await Promise.all(deletePromises);
+
+                    return {
+                        success: true,
+                        message: "All cached images cleared successfully",
+                    };
+                    } catch (error) {
+                    console.error("Error clearing all images from cache:", error);
+                    return {
+                        success: false,
+                        message:
+                        error instanceof Error ? error.message : "Failed to clear all images",
+                    };
+                    }
+                },
+
+                /**
+                 * Get cache statistics
+                 */
+                getStats: async () => {
+                    try {
+                    const allImages = await appRepository.getAllFiles(
+                        indexDbObject.cached_img
+                    );
+                    const images = allImages as CachedImage[];
+
+                    const totalSize = images.reduce(
+                        (sum, image) => sum + (image.size || 0),
+                        0
+                    );
+                    const fileTypes = images.reduce((acc, image) => {
+                        acc[image.type] = (acc[image.type] || 0) + 1;
+                        return acc;
+                    }, {} as Record<string, number>);
+
+                    return {
+                        totalCount: images.length,
+                        totalSize,
+                        fileTypes,
+                        success: true,
+                    };
+                    } catch (error) {
+                    console.error("Error getting cache stats:", error);
+                    return {
+                        totalCount: 0,
+                        totalSize: 0,
+                        fileTypes: {},
+                        success: false,
+                    };
+                    }
+                },
+
+                /**
+                 * Check if an image exists in cache by name
+                 */
+                exists: async (
+                    fileName: string
+                ): Promise<{ exists: boolean; id?: number }> => {
+                    try {
+                    const allImages = await appRepository.getAllFiles(
+                        indexDbObject.cached_img
+                    );
+                    const images = allImages as CachedImage[];
+
+                    const existingImage = images.find((img) => img.name === fileName);
+
+                    return {
+                        exists: !!existingImage,
+                        id: existingImage?.id,
+                    };
+                    } catch (error) {
+                    console.error("Error checking if image exists:", error);
+                    return {
+                        exists: false,
+                    };
+                    }
+                },
+                };
