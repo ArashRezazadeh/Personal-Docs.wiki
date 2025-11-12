@@ -15,14 +15,14 @@
 2. api/login
 3. client api call
 
-## Code Snippets:
-### using swr hook:
+**Code Snippets:**
+**using swr hook:**
       const { trigger, data, error, isMutating } = useSWRMutation(
         "/api/login",
         postLogin
       );
 
-### Submit Function: 
+**Submit Function: **
           const handleSubmit = async (e: any) => {
             e.preventDefault();
             if (!validateForm()) return;
@@ -44,7 +44,7 @@
           };
 
 
-### app > api > login > route.ts
+**app > api > login > route.ts**
       import { NextResponse } from "next/server";
       import { urls } from "@/utils/api/urls";
 
@@ -131,7 +131,7 @@
       }
 
 
-### postLogin
+**postLogin**
 
         type LoginBody = { username: string; password: string };
         type LoginResponse = {
@@ -167,22 +167,22 @@
 ### SSR is the Oldest Web Technique:
  It's not new. Traditional server-side languages (PHP, Ruby, Python) have always worked this way by rendering HTML on the server before sending it to the browser.
 
-## How Next.js Uses SSR
-### Dynamic HTML per Request:
+ **How Next.js Uses SSR**
+ **Dynamic HTML per Request:**
 For each page request, the Next.js server dynamically generates the complete HTML.
 
-### The Hydration Process: 
+**The Hydration Process: **
 After sending the initial HTML, Next.js injects and loads its JavaScript. This process, called hydration, "attaches" React to the server-generated HTML, making the static page interactive.
 
 # Drawbacks of SSR
-### Higher Cost and Maintenance
+ **Higher Cost and Maintenance**
 * Requires a Server: Unlike Client-Side Rendering (CSR) or Static Site Generation (SSG), you cannot deploy an SSR app to a free or cheap static hosting service (like Vercel or Netlify's static tiers).
  
 * Server Workload: The server must dynamically generate (re-render) the HTML for every page request, which increases the computational load.
 
 * Higher Maintenance: You are responsible for maintaining and scaling this server, leading to higher costs and operational complexity.
 
-###  Performance and Latency
+**Performance and Latency**
 * Slower Page Navigation: Moving between two SSR pages is slower than between CSR or statically generated pages because each navigation requires a full round-trip to the server to fetch the newly rendered HTML.
 
 * Added Latency per Request: If a page needs data from an external API or database, the server must wait for that data to be fetched on every single request before it can send the page to the user. This introduces latency.
@@ -198,7 +198,7 @@ After sending the initial HTML, Next.js injects and loads its JavaScript. This p
         ); 
 
 This code dynamically imports the Highlight component and disables Server-Side Rendering (SSR) for it, forcing it to render only on the client-side.
-### When to Use This Pattern
+**When to Use This Pattern**
 * Uses browser APIs like window, document, localStorage
 
 * Depends on screen size/viewport
@@ -212,7 +212,7 @@ This code dynamically imports the Highlight component and disables Server-Side R
 
 # Dynamic Routes in the App Router
 In the App Router, you create a folder with square brackets and place a page.js file inside it.
-### Basic Dynamic Segment (Replacing [slug].js)
+**Basic Dynamic Segment (Replacing [slug].js)**
 * File Path: app/posts/[slug]/page.js
 
 * Matches URLs: /posts/first-post, /posts/learn-react, /posts/anything
@@ -231,7 +231,7 @@ In the App Router, you create a folder with square brackets and place a page.js 
             );
         }
 
-### Nested Dynamic Segments (Replacing [date]/[slug].js)
+ **Nested Dynamic Segments (Replacing [date]/[slug].js)**
 Nesting dynamic segments works exactly as you'd expect by creating nested folders.
 
 * File Path: app/posts/[date]/[slug]/page.js
@@ -252,7 +252,7 @@ Nesting dynamic segments works exactly as you'd expect by creating nested folder
             );
         }
 
-### Cumulative Layout Shift (CLS) 
+** Cumulative Layout Shift (CLS) **
  CLS tracks how much your webpage content "jumps around" while loading.
 
 **What causes CLS:**
@@ -283,7 +283,7 @@ Poor CLS score: > 0.25
 * Avoid inserting content above existing content
 
 
-### Handling metadat
+ **Handling metadat**
 **Core Problem:**
 * Web pages need dynamic HTML titles, meta tags, and Open Graph data for SEO and social media sharing.
 
@@ -511,7 +511,7 @@ The overarching principles for building the application. In Next.js, this heavil
             }
 
 
-### Real-World Examples
+ **Real-World Examples**
 **Example 1: Shopping Cart**
             // ❌ WITHOUT shallowEqual - re-renders on any state change
             function CartSummary() {
@@ -552,7 +552,7 @@ The overarching principles for building the application. In Next.js, this heavil
                 );
             }
 
-### When NOT to Use shallowEqual
+** When NOT to Use shallowEqual**
 **When You Need Deep Comparison**
 
             // ❌ shallowEqual won't help with nested objects
