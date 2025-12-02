@@ -1,3 +1,21 @@
+# What are collections in C# and what are their types? 
+collection are used to store, manage and manipulate data.
+
+type of collection: 
+ - Normal collections : (ArrayList, Hashtable, queue, stack) Basics
+ - Concurrent : thread safe
+ - Generic: Dictionary<TKey, TValue>, List<T>, Queue<T>
+
+Dictionary<TKey, TValue> is generic version of Hashtable.
+List<T>  is generic version of ArrayList.
+
+# What are Generics in C# ?
+ * Introduce the concept of type parameters to .NET
+ * Allow you to define type-safe data structures
+
+# When and Why to Use Generics in a Real Application ? 
+ * Working with Collections:(List<T>, Dictionary<TKey, TValue>, etc.
+ * Creating Reusable Libraries: (e.g., a Repository<T> class, a Logger<T>, a generic Helper method).
 # new way of injecting services into class
 
      public class ProductReadService(AppDbContext context) : IProductsService
