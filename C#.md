@@ -1,3 +1,5 @@
+# Abstract keyword: 
+
 # What are collections in C# and what are their types? 
 collection are used to store, manage and manipulate data.
 
