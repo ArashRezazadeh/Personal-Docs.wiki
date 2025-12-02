@@ -1,4 +1,10 @@
 # Abstract keyword: 
+The abstract keyword declares that a type cannot be instantiated directly and must be inherited by a derived class/record.
+
+Key points:
+ - Cannot create: new AbstractType()
+ - Must be inherited
+ - Can contain abstract members that derived types must implement
 
 # What are collections in C# and what are their types? 
 collection are used to store, manage and manipulate data.
