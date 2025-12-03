@@ -1,3 +1,22 @@
+# what is the difference between Array and ArrayList ? 
+* Array: Fixed size, stores primitives or objects.
+* ArrayList: Dynamic size (resizable), stores only objects, provides built-in methods (add, remove, etc.).
+  String[] array = new String[3];
+  array[0] = "Apple";
+
+**Array:**
+```java
+String[] array = new String[3];
+array[0] = "Apple";
+```
+
+**ArrayList:**
+```java
+ArrayList<String> list = new ArrayList<>();
+list.add("Apple");
+list.remove("Apple");
+```
+
 # Abstract keyword: 
 The abstract keyword declares that a type cannot be instantiated directly and must be inherited by a derived class/record.
 
