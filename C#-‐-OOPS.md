@@ -1,4 +1,37 @@
 # Method Parameters, Delegates & Events
+## How to return more that one value from a method in C#? 
+1. Tuple (Simplest)
+```C# 
+(string, int) GetPerson() => ("John", 25);
+var person = GetPerson();
+Console.WriteLine($"{person.Item1}, {person.Item2}"); // John, 25
+```
+
+2. Named Tuple (Recommended)
+```C# 
+(string Name, int Age) GetPerson() => ("John", 25);
+var person = GetPerson();
+Console.WriteLine($"{person.Name}, {person.Age}"); // John, 25
+```
+
+3. Out Parameters
+```C#
+void GetPerson(out string name, out int age) 
+{ 
+    name = "John"; 
+    age = 25; 
+}
+
+GetPerson(out string n, out int a);
+Console.WriteLine($"{n}, {a}"); // John, 25
+```
+
+4. Custom Class/Record
+```C#
+public record Person(string Name, int Age);
+
+Person GetPerson() => new Person("John", 25);
+```
 
 ## What is the differnce between pass by Value and pass by Reference Parameters?
 - Pass by Value (default): Gets a copy of the value. 
