@@ -1,5 +1,37 @@
 # Method Parameters, Delegates & Events
 
+## what "this" keyword and when to use it  in C#?
+
+`this` keyword refers to the current instance of a class.
+
+```C# 
+public class Person
+{
+    private string name;
+    
+    // 1. DISAMBIGUATE same-name parameters/fields
+    public Person(string name)
+    {
+        this.name = name; // this.name = field, name = parameter
+    }
+    
+    // 2. PASS CURRENT OBJECT
+    public void CopyTo(Person other)
+    {
+        other.name = this.name; // Pass current instance data
+    }
+    
+    // 3. CHAIN CONSTRUCTORS
+    public Person() : this("Unknown") { } // Calls constructor above
+    
+    // 4. EXTENSION METHODS (static context)
+    public void Print() => Console.WriteLine(this.name);
+}
+
+// 5. INDEXERS
+public string this[int index] => name[index].ToString();
+```
+
 ## what are differences between events and delegates in C#?
 `Delegate` A type that holds method references
 `Event` A wrapper around a delegate with restricted access
