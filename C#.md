@@ -1,3 +1,21 @@
+# what is the differencne between IEnumerable and IEnumertor in C# ?
+IEnumerable (The collection itself that can be iterated.): 
+* Has a GetEnumerator() method that returns an IEnumerator
+* Supports foreach loops
+```C# 
+IEnumerable<string> list = new List<string> { "a", "b", "c" };
+```
+
+IEnumerator (The cursor that does the actual iterating):
+* Has MoveNext() (advances), Current (gets current item), and Reset() methods
+```C# 
+IEnumerator<string> cursor = list.GetEnumerator();
+while (cursor.MoveNext())
+{
+    Console.WriteLine(cursor.Current); // "a", "b", "c"
+}
+```
+
 # what is IEnumerable in C# ?
 - IEnumerable is the base interface for all collections in .NET. It provides a single method GetEnumerator() to iterate over a sequence of items (like a read-only cursor). It's the foundation of foreach loops.
 
