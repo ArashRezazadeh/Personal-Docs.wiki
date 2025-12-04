@@ -1,3 +1,23 @@
+# Method Parameters, Delegates & Events
+
+## What is the differnce between pass by Value and pass by Reference Parameters?
+- Pass by Value (default): Gets a copy of the value. 
+```C# 
+void Modify(int x) { x = 100; }
+
+int num = 5;
+Modify(num);
+Console.WriteLine(num); // Still 5 (unchanged)
+```
+- Pass by Reference (ref/out): Works with the original variable.
+```C#
+void Modify(ref int x) { x = 100; }
+
+int num = 5;
+Modify(ref num);
+Console.WriteLine(num); // Now 100 (changed)
+```
+
 # Constructors: 
 ## What are type of constructors ? 
 1-Default Constructor (parameterless): 
