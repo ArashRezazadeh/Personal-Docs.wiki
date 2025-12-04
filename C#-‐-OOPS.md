@@ -2,7 +2,7 @@
 
 ## What is “Static” class When to use it ?
 Static class = Can't be instantiated, contains only static members.
-
+Can not be inherited
 ```C# 
 // UTILITY/HELPER CLASSES
 public static class MathHelper
