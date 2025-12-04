@@ -1,5 +1,19 @@
 # Method Parameters, Delegates & Events
 
+## What is the difference between “var” and “dynamic” in C#
+`var`: Type is inferred at compile-time (type-safe).
+```C#
+var name = "John"; // Compiler knows it's string
+// name = 123; // ❌ Compile error - can't assign int to string
+```
+
+`dynamic`: Type is resolved at runtime (not type-safe).
+```C#
+dynamic value = "Hello";
+value = 123; // ✅ Runtime OK - changes type
+value.NonExistentMethod(); // ❌ Runtime error only (no compile error)
+```
+
 ## What is “Static” class When to use it ?
 Static class = Can't be instantiated, contains only static members.
 Can not be inherited
