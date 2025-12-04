@@ -1,3 +1,21 @@
+# what is the differencne between ArrayList and Hashtable ?
+* ArrayList: Ordered list, accessed by index.
+```C#
+ArrayList<String> list = new ArrayList<>();
+list.add("Apple"); // Index 0
+list.add("Banana"); // Index 1
+String fruit = list.get(0); // "Apple"
+```
+
+* Hashtable: Key-value pairs, accessed by key.
+```C# 
+Hashtable<String, Integer> table = new Hashtable<>();
+table.put("Apple", 10);
+table.put("Banana", 20);
+int count = table.get("Apple"); // 10
+```
+
+
 # what is the difference between Array and ArrayList ? 
 * Array: Fixed size, stores primitives or objects.
 * ArrayList: Dynamic size (resizable), stores only objects, provides built-in methods (add, remove, etc.).
