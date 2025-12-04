@@ -1,5 +1,39 @@
 # Method Parameters, Delegates & Events
 
+## What is the use of Yield keyword in C#?
+`yield` returns elements one at a time without creating the full collection first.
+
+
+Without yield (eager):
+```C#
+List<int> GetNumbers()
+{
+    var result = new List<int>();
+    for (int i = 0; i < 1000000; i++)
+        result.Add(i); // Builds entire list in memory
+    return result; // Returns all at once
+}
+```
+
+With yield (lazy):
+
+```C# 
+IEnumerable<int> GetNumbers()
+{
+    for (int i = 0; i < 1000000; i++)
+        yield return i; // Returns each number immediately
+        // Can also use: yield break; to stop
+}
+
+// Usage - processes one at a time
+foreach (var num in GetNumbers())
+{
+    if (num > 10) break; // Only generates 11 numbers, not 1 million
+}
+```
+
+Benefits: Memory efficient, faster start, infinite sequences possible.
+
 ## What is the difference between “var” and “dynamic” in C#
 `var`: Type is inferred at compile-time (type-safe).
 ```C#
