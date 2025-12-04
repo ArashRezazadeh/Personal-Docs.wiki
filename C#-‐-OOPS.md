@@ -1,5 +1,26 @@
 # Method Parameters, Delegates & Events
 
+## What is the difference between “Readonly” and “Constant” variables ?
+`const`: Value set at compile time, must be literal.
+
+```C# 
+const int MaxUsers = 100; // Must be assigned at declaration
+// MaxUsers = 200; // ❌ Compile error
+```
+
+`readonly`: Value set at runtime (in constructor).
+
+```C#
+readonly DateTime Created;
+public MyClass() 
+{
+    Created = DateTime.Now; // Can be set in constructor
+}
+// Created = DateTime.Today; // ❌ Error outside constructor
+```
+constant field value cannot be changed, but ReadOnly can.
+constant is a `compile` time constant, ReadOnly is a `Runtime`constant.
+
 ## What is the purpose of “using” keyword in C#
 Resource Management (IDisposable pattern) which ensures files, database connections, etc. are properly closed/disposed.
 
