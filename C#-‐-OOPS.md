@@ -1,4 +1,37 @@
 # Method Parameters, Delegates & Events
+
+# what are named parameters method in C#? 
+Named parameters let you pass arguments by parameter name instead of position.
+```C# 
+void PrintDetails(string name, int age, string city)
+{
+    Console.WriteLine($"{name}, {age}, {city}");
+}
+
+// Without named parameters (positional)
+PrintDetails("John", 25, "NYC");
+
+// With named parameters
+PrintDetails(age: 25, city: "NYC", name: "John"); // Order doesn't matter
+```
+
+## what is the difference between out and ref parameters in C#?
+`ref`: Must be initialized before passing - "I have a value, please modify it".
+```C#
+void Modify(ref int x) { x *= 2; }
+
+int value = 5;  // Must initialize
+Modify(ref value);  // value = 10
+```
+
+
+`out`: Must be assigned inside the method - "I need a value, please give me one".
+```C# 
+void Initialize(out int x) { x = 42; }  // Must assign
+
+int value;  // Can be uninitialized
+Initialize(out value);  // value = 42
+```
 ## How to return more that one value from a method in C#? 
 1. Tuple (Simplest)
 ```C# 
