@@ -1,5 +1,32 @@
 # Method Parameters, Delegates & Events
 
+## What is “Static” class When to use it ?
+Static class = Can't be instantiated, contains only static members.
+
+```C# 
+// UTILITY/HELPER CLASSES
+public static class MathHelper
+{
+    public static double CircleArea(double radius) => Math.PI * radius * radius;
+    public static bool IsPrime(int n) { /* logic */ }
+}
+
+// Usage (no instance needed)
+double area = MathHelper.CircleArea(5);
+
+// EXTENSION METHOD CONTAINERS
+public static class StringExtensions
+{
+    public static bool IsNumeric(this string s) => int.TryParse(s, out _);
+}
+
+// Use as extension
+bool result = "123".IsNumeric();
+```
+
+`Key points`: Use for utility methods, extension methods, constants, or stateless functions.
+
+
 ## What is the difference between “Readonly” and “Constant” variables ?
 `const`: Value set at compile time, must be literal.
 
