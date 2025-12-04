@@ -1,5 +1,35 @@
 # Method Parameters, Delegates & Events
 
+## what are differences between events and delegates in C#?
+`Delegate` A type that holds method references
+`Event` A wrapper around a delegate with restricted access
+
+```C# 
+// DELEGATE
+public delegate void ClickHandler(string buttonName);
+public ClickHandler OnClick; // Can be invoked from anywhere
+
+// EVENT
+public event ClickHandler ButtonClicked; // Can only be invoked by declaring class
+
+// Usage difference:
+public class Button
+{
+    public event ClickHandler Clicked;  // Event
+    
+    public void Press()
+    {
+        // Delegate: OnClick?.Invoke("OK"); // Any class can call this
+        // Event: Only this class can invoke
+        Clicked?.Invoke("OK"); 
+    }
+}
+
+var btn = new Button();
+btn.Clicked += (name) => Console.WriteLine($"Clicked {name}");
+// btn.Clicked = null; // ❌ Compile error - can't assign, only +=/-=
+```
+
 ## what are multicast delegates in C#?
 Multicast delegates hold references to multiple methods and invoke them in sequence.
 
