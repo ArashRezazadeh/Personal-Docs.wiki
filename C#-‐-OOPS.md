@@ -1,4 +1,56 @@
-#why to use IQueryable for sql queries ?!
+# Constructors: 
+## What are type of constructors ? 
+1-Default Constructor (parameterless): 
+```C#
+public class Product
+{
+    public Product() { } // Created automatically if no other constructor exists
+}
+```
+
+2-Parameterized Constructor
+```C# 
+public class Product
+{
+    public Product(string name, decimal price) { }
+}
+```
+
+3-Static Constructor (runs once per type)
+```C#
+public class Logger
+{
+    static Logger() { Console.WriteLine("App started"); }
+}
+```
+
+4. Private Constructor (for singletons/preventing instantiation): 
+```C#
+public class Singleton
+{
+    private Singleton() { }
+    public static Singleton Instance { get; } = new Singleton();
+}
+```
+
+5. Copy Constructor
+```C# 
+public class Product
+{
+    public Product(Product other) { /* Copy fields */ }
+}
+```
+
+6. Primary Constructor (.NET 8+)
+```C#
+public class Product(string name, decimal price) // Parameters become fields
+{
+    public string Name { get; } = name;
+}
+```
+
+# Generics & Collections
+## why to use IQueryable for sql queries ?!
 IQueryable is more efficient for database queries because it pushes filtering/sorting/aggregation to the database server rather than pulling all data to memory first.
 
 
@@ -22,7 +74,7 @@ Key Benefits:
 * Deferred Execution: Query builds dynamically until execution
 
 
-# what is the differencne between IEnumerable and IQueryable in C#
+## what is the differencne between IEnumerable and IQueryable in C#
 NOTE: IQueryable inherited from IEnumerable interface, anything you can do with IEnumerable, you can also do with an IQueryable.
 
 * IEnumerable: Executes queries in memory (client-side).
@@ -40,7 +92,7 @@ IQueryable<Product> result = db.Products
 * IEnumerable = Already in memory → LINQ operates locally
 * IQueryable = Not yet executed → LINQ translates to database query
 
-# what is the differencne between IEnumerable and IEnumertor in C# ?
+## what is the differencne between IEnumerable and IEnumertor in C# ?
 IEnumerable (The collection itself that can be iterated.): 
 * Has a GetEnumerator() method that returns an IEnumerator
 * Supports foreach loops
@@ -58,7 +110,7 @@ while (cursor.MoveNext())
 }
 ```
 
-# what is IEnumerable in C# ?
+## what is IEnumerable in C# ?
 - IEnumerable is the base interface for all collections in .NET. It provides a single method GetEnumerator() to iterate over a sequence of items (like a read-only cursor). It's the foundation of foreach loops.
 
 ```C# 
@@ -80,7 +132,7 @@ while (enumerator.MoveNext())
 }
 ```
 
-# what is the differencne between List and Dictionary Collections ?
+## what is the differencne between List and Dictionary Collections ?
 * List: Ordered collection, accessed by integer index:
 ```C#
 List<string> fruits = new List<string>() { "Apple", "Banana" };
@@ -94,7 +146,7 @@ prices.Add("Apple", 100);
 int applePrice = prices["Apple"]; // 100
 ```
 
-# what is the differencne between ArrayList and Hashtable ?
+## what is the differencne between ArrayList and Hashtable ?
 * ArrayList: Ordered list, accessed by index.
 ```C#
 ArrayList<String> list = new ArrayList<>();
@@ -112,7 +164,7 @@ int count = table.get("Apple"); // 10
 ```
 
 
-# what is the difference between Array and ArrayList ? 
+## what is the difference between Array and ArrayList ? 
 * Array: Fixed size, stores primitives or objects.
 * ArrayList: Dynamic size (resizable), stores only objects, provides built-in methods (add, remove, etc.).
   String[] array = new String[3];
