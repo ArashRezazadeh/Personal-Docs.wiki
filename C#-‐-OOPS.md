@@ -1,6 +1,44 @@
 # Method Parameters, Delegates & Events
+## what are delegates method in C#
 
-# what are named parameters method in C#? 
+Delegates are type-safe function pointers that reference methods.
+```C#
+// Define delegate (method signature)
+delegate void MessageDelegate(string text);
+
+// Methods matching the signature
+void Print(string msg) => Console.WriteLine(msg);
+void Log(string msg) => File.WriteAllText("log.txt", msg);
+
+// Assign method to delegate
+MessageDelegate messenger = Print;
+messenger("Hello!"); // Calls Print("Hello!")
+
+// Multicast: chain multiple methods
+messenger += Log;
+messenger("Hi!"); // Calls Print("Hi!") then Log("Hi!")
+```
+
+
+## what are extension method in C#?
+Extension methods add new methods to existing types without modifying them.
+```C# 
+// Define extension method
+public static class StringExtensions
+{
+    public static bool IsNumeric(this string str)  // "this" keyword
+    {
+        return int.TryParse(str, out _);
+    }
+}
+
+// Use like a normal method
+string text = "123";
+bool result = text.IsNumeric(); // true
+```
+
+
+## what are named parameters method in C#? 
 Named parameters let you pass arguments by parameter name instead of position.
 ```C# 
 void PrintDetails(string name, int age, string city)
