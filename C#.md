@@ -1,3 +1,17 @@
+# what is the differencne between List and Dictionary Collections ?
+* List: Ordered collection, accessed by integer index:
+```C#
+List<string> fruits = new List<string>() { "Apple", "Banana" };
+string first = fruits[0]; // "Apple"
+```
+
+* Dictionary: Key-value pairs, accessed by a unique key: 
+```C#
+Dictionary<string, int> prices = new Dictionary<string, int>();
+prices.Add("Apple", 100);
+int applePrice = prices["Apple"]; // 100
+```
+
 # what is the differencne between ArrayList and Hashtable ?
 * ArrayList: Ordered list, accessed by index.
 ```C#
