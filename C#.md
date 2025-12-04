@@ -1,3 +1,25 @@
+# what is IEnumerable in C# ?
+- IEnumerable is the base interface for all collections in .NET. It provides a single method GetEnumerator() to iterate over a sequence of items (like a read-only cursor). It's the foundation of foreach loops.
+
+```C# 
+IEnumerable<int> numbers = new int[] { 1, 2, 3, 4, 5 };
+
+// LINQ works because it's IEnumerable
+var evenNumbers = numbers.Where(n => n % 2 == 0); // { 2, 4 }
+
+foreach (int num in evenNumbers)
+{
+    Console.WriteLine(num); // 2, then 4
+}
+
+// Behind the scenes, foreach calls:
+IEnumerator<int> enumerator = numbers.GetEnumerator();
+while (enumerator.MoveNext())
+{
+    Console.WriteLine(enumerator.Current);
+}
+```
+
 # what is the differencne between List and Dictionary Collections ?
 * List: Ordered collection, accessed by integer index:
 ```C#
