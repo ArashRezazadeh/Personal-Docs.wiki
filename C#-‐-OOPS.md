@@ -1,4 +1,35 @@
 # Method Parameters, Delegates & Events
+
+## what are multicast delegates in C#?
+Multicast delegates hold references to multiple methods and invoke them in sequence.
+
+
+```C# 
+delegate void NotifyDelegate(string message);
+
+// Multiple methods
+void Email(string msg) => Console.WriteLine($"Email: {msg}");
+void SMS(string msg) => Console.WriteLine($"SMS: {msg}");
+void Log(string msg) => Console.WriteLine($"Log: {msg}");
+
+// Combine methods
+NotifyDelegate notifier = Email;
+notifier += SMS;     // Add
+notifier += Log;     // Add
+
+// Invoke all
+notifier("Order shipped!");
+// Output:
+// Email: Order shipped!
+// SMS: Order shipped!
+// Log: Order shipped!
+
+// Remove method
+notifier -= SMS;
+notifier("Updated"); // Only calls Email and Log
+```
+
+
 ## what are delegates method in C#
 
 Delegates are type-safe function pointers that reference methods.
