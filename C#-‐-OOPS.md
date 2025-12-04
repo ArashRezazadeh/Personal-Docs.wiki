@@ -1,5 +1,20 @@
 # Method Parameters, Delegates & Events
 
+## What is the purpose of “using” keyword in C#
+Resource Management (IDisposable pattern) which ensures files, database connections, etc. are properly closed/disposed.
+
+```C# 
+using (var file = new StreamWriter("test.txt"))
+{
+    file.WriteLine("Hello");
+} // Automatically calls file.Dispose() even if exception occurs
+
+// C# 8+ simplified:
+using var file = new StreamWriter("test.txt");
+file.WriteLine("Hello");
+// Disposed at end of scope
+```
+
 ## what "this" keyword and when to use it  in C#?
 
 `this` keyword refers to the current instance of a class.
