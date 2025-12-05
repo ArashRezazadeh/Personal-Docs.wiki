@@ -1,4 +1,38 @@
 # Method Parameters, Delegates & Events
+## What is LINQ When to use LINQ in real applications ?
+LINQ (Language Integrated Query) lets you query collections/databases with SQL-like syntax in C#.
+
+* Data Transformation/Filtering
+```C#
+var highValueOrders = orders
+    .Where(o => o.Total > 1000)
+    .GroupBy(o => o.CustomerId)
+    .Select(g => new {
+        CustomerId = g.Key,
+        TotalSpent = g.Sum(o => o.Total),
+        OrderCount = g.Count()
+    });
+```
+
+* API Response Shaping
+```C# 
+// Shape data for API response
+var apiResponse = products
+    .Select(p => new ProductDto {
+        Id = p.Id,
+        Name = p.Name,
+        Price = p.Price * 1.1m, // Add tax
+        Category = p.Category.Name
+    });
+
+```
+
+When NOT to use:
+* Simple if/for loops are clearer
+* Performance-critical sections (sometimes)
+* Very complex queries might be better as stored procedures
+
+
 
 ## What is the use of Yield keyword in C#?
 `yield` returns elements one at a time without creating the full collection first.
