@@ -498,3 +498,5 @@ WHERE ReadingTime < DATEADD(DAY, -30, GETDATE());
 Follow-up:
 "How would you implement this change in production with minimal downtime?"
 (Expected: Partition switching, online index rebuilds, phased deployment)
+
+# Stored Procedure, Functions & Others
