@@ -516,3 +516,81 @@ Follow-up:
 
 `SP`: Supports TRY-CATCH, transactions
 `Function`: Can be used in computed columns, indexed views
+
+## How to  optimize a store procedure or SQL Query ?
+1. Index Optimization
+```SQL
+-- Check missing indexes
+SELECT * FROM sys.dm_db_missing_index_details;
+
+-- Create covering indexes
+-- Bad: SELECT Name, Email FROM Users WHERE Country = 'USA'
+-- Good: CREATE INDEX IX_Users_Country ON Users(Country) INCLUDE (Name, Email)
+```
+
+2. Query Restructuring
+```SQL
+-- Bad: Functions on columns
+SELECT * FROM Orders WHERE YEAR(OrderDate) = 2024;
+
+-- Good: Sargable query
+SELECT * FROM Orders 
+WHERE OrderDate >= '2024-01-01' AND OrderDate < '2025-01-01';
+
+-- Bad: SELECT * 
+-- Good: SELECT only needed columns
+```
+
+3. Avoid Common Pitfalls
+```SQL 
+-- Use EXISTS instead of IN for subqueries
+SELECT * FROM Products p 
+WHERE EXISTS (SELECT 1 FROM OrderItems oi WHERE oi.ProductId = p.Id);
+
+-- Avoid cursors - use set-based operations
+-- Use UNION ALL instead of UNION if duplicates don't matter
+```
+4. Execution Plan Analysis
+```SQL 
+-- Look for:
+-- • Table Scans (Bad) vs Index Seeks (Good)
+-- • Key Lookups (add INCLUDE columns)
+-- • Sort/Warning icons
+-- • High cost operators
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+```
+
+5. SP Optimization Techniques
+```SQL 
+CREATE PROCEDURE OptimizedSP
+    @Param INT
+WITH RECOMPILE -- If parameters vary wildly
+AS
+BEGIN
+    SET NOCOUNT ON; -- Reduces network traffic
+    
+    -- Use local variables for parameter sniffing issues
+    DECLARE @LocalParam INT = @Param;
+    
+    -- Temp tables with stats for complex joins
+    SELECT * INTO #Temp FROM LargeTable WHERE Condition = 1;
+    CREATE INDEX IX_Temp ON #Temp(Id);
+    
+    -- Avoid dynamic SQL if possible
+    -- Use sp_executesql if needed (parameterized)
+END;
+```
+
+Quick Diagnostic Queries:
+```SQL
+-- Most expensive queries
+SELECT TOP 10 * FROM sys.dm_exec_query_stats 
+ORDER BY total_worker_time DESC;
+
+-- Missing indexes
+SELECT * FROM sys.dm_db_missing_index_group_stats;
+
+-- Blocking queries
+SELECT * FROM sys.dm_exec_requests WHERE blocking_session_id > 0;
+```
