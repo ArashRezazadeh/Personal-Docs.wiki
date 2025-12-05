@@ -232,6 +232,7 @@ Types:
 ```SQL 
 CREATE CLUSTERED INDEX IX_Users_Id ON Users(Id);
 -- Only one per table, stores actual data sorted
+```
 
 2. Non-Clustered Index (Separate structure)
 ```SQL 
@@ -241,7 +242,6 @@ CREATE INDEX IX_Users_Name ON Users(LastName, FirstName); -- Composite
 ```
 
 3. Unique Index (Prevents duplicates)
-
 ```SQL 
 CREATE UNIQUE INDEX UQ_Users_Email ON Users(Email);
 ```
