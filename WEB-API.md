@@ -148,3 +148,12 @@ public IHttpActionResult Get()
 ## What is difference between IActionResult and IHttpActionResult ? 
 `IHttpActionResult` = Web API 2 ([ASP.NET](https://asp.net/))
 `IActionResult` = [ASP.NET](https://asp.net/) Core (unified for MVC & Web API)
+
+## What is Content Negotiation in Web Api?
+Content Negotiation = Web API automatically returns data in the format the client requests (JSON, XML, etc.).
+```http 
+GET /api/users/1
+Accept: application/json  → Returns JSON
+Accept: application/xml   → Returns XML
+Accept: text/csv         → Returns CSV (if configured)
+```
