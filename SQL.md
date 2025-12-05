@@ -642,7 +642,7 @@ UPDATE Products SET Price = Price * 1.1;
 ## what is the difference between scope_identiy and @@identity?
 `SCOPE_IDENTITY()`: Returns last ID in current scope (same SP/batch).
 
-`@@IDENTITY`: Returns last ID in any scope (including triggers).
+`@@IDENTITY`: Returns last ID in any scope (current session),including triggers, store procedures or batch of T-SQL statements.
 
 Example:
 ```SQL
@@ -671,3 +671,57 @@ ScopeIdentity    GlobalIdentity
 -------------    --------------
 1                100
 ```
+
+## What is CTE in SQL Server? 
+CTE (Common Table Expression) = Temporary named result set for a single query.
+
+1-Recursive queries (most powerful feature):
+```SQL 
+-- Get employee hierarchy
+WITH OrgChart AS (
+    -- Anchor: Top-level managers
+    SELECT Id, Name, ManagerId, 1 as Level
+    FROM Employees WHERE ManagerId IS NULL
+    
+    UNION ALL
+    
+    -- Recursive: Subordinates
+    SELECT e.Id, e.Name, e.ManagerId, oc.Level + 1
+    FROM Employees e
+    INNER JOIN OrgChart oc ON e.ManagerId = oc.Id
+)
+SELECT * FROM OrgChart ORDER BY Level, Name;
+```
+Benefits: 
+similar to temporary tables but you do not have to allocate and de allocate the memory for CTEs.
+
+
+## what is the difference between Delete, Truncate and Drop commands?
+
+```SQL 
+-- DELETE: Row-by-row, logged, can be conditional
+DELETE FROM Orders WHERE OrderDate < '2020-01-01';
+-- • Can use WHERE clause
+-- • Fires triggers
+-- • Leaves empty table structure
+-- • Slower (row logging)
+
+-- TRUNCATE: All rows, minimal logging
+TRUNCATE TABLE TempData;
+-- • Removes ALL rows (no WHERE)
+-- • Resets identity seed
+-- • Faster (page deallocation only)
+-- • Needs ALTER permission
+
+-- DROP: Removes table completely
+DROP TABLE OldTable;
+-- • Table gone from database
+-- • All data + structure removed
+-- • Need to recreate to use again
+```
+
+* DELETE = Erase some pages from a book
+
+* TRUNCATE = Rip out all pages, keep cover
+
+* DROP = Throw entire book in trash
