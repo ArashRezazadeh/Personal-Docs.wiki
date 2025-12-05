@@ -639,3 +639,35 @@ UPDATE Products SET Price = Price * 1.1;
 -- 1M rows = 1 operation
 ```
 
+## what is the difference between scope_identiy and @@identity?
+`SCOPE_IDENTITY()`: Returns last ID in current scope (same SP/batch).
+
+`@@IDENTITY`: Returns last ID in any scope (including triggers).
+
+Example:
+```SQL
+CREATE TABLE Orders (Id INT IDENTITY(1,1), OrderDate DATETIME);
+CREATE TABLE OrderLog (Id INT IDENTITY(100,1), OrderId INT); -- Different identity seed
+
+CREATE TRIGGER trg_LogOrder
+ON Orders AFTER INSERT
+AS
+BEGIN
+    INSERT INTO OrderLog (OrderId) -- Creates IDENTITY in different table
+    SELECT Id FROM inserted;
+END;
+
+-- Insert order
+INSERT INTO Orders (OrderDate) VALUES (GETDATE());
+
+SELECT 
+    SCOPE_IDENTITY() as ScopeIdentity, -- Returns 1 (from Orders table)
+    @@IDENTITY as GlobalIdentity;      -- Returns 100 (from OrderLog via trigger)
+```
+
+output: 
+```txt
+ScopeIdentity    GlobalIdentity
+-------------    --------------
+1                100
+```
