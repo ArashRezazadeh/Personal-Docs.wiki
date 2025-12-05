@@ -725,3 +725,33 @@ DROP TABLE OldTable;
 * TRUNCATE = Rip out all pages, keep cover
 
 * DROP = Throw entire book in trash
+
+## What are ACID properties ?
+ACID = Transaction reliability rules in databases.
+
+`Atomicity`: "All or nothing" - No partial updates
+```SQL
+BEGIN TRANSACTION;
+    UPDATE Account SET Balance = Balance - 100 WHERE Id = 1;
+    UPDATE Account SET Balance = Balance + 100 WHERE Id = 2;
+-- Both must succeed or BOTH rollback
+COMMIT;
+```
+
+`Consistency` - All constraints (PK, FK, checks) remain satisfied
+```SQL
+-- If Account 1 has $50, this fails (consistency preserved)
+UPDATE Account SET Balance = Balance - 100 WHERE Id = 1;
+-- Constraint: Balance >= 0
+```
+
+`Isolation` 
+```txt
+-- Transaction A sees data as it was before Transaction B's changes
+-- Until B commits, A sees old data
+```
+
+`Durability` - Committed changes survive permanently (even after crash)
+```SQL 
+COMMIT; -- Written to transaction log, survives power loss
+```
