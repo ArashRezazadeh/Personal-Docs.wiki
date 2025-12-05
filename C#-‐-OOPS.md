@@ -1,4 +1,21 @@
 # Method Parameters, Delegates & Events
+
+## What is the difference between First and FirstOrDefault  method in LINQ ?
+`First`: Throws exception if no elements.
+```C#
+var numbers = new List<int> { 1, 2, 3 };
+var first = numbers.First(n => n > 2); // Returns 3
+var error = numbers.First(n => n > 5); // ❌ Throws InvalidOperationException
+```
+
+`FirstOrDefault`: Returns `default` (null/0) if no elements.
+```C# 
+var numbers = new List<int> { 1, 2, 3 };
+var first = numbers.FirstOrDefault(n => n > 2); // Returns 3
+var safe = numbers.FirstOrDefault(n => n > 5); // Returns 0 (default int)
+```
+
+
 ## What is LINQ When to use LINQ in real applications ?
 LINQ (Language Integrated Query) lets you query collections/databases with SQL-like syntax in C#.
 
