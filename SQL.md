@@ -8,6 +8,8 @@ Example: XML files, Windows Registry
 ```
 
 
+RDBMS = Manages tabular data with relationships
+
 ```sql
 SQL Example: 
 CREATE TABLE Users (Id INT PRIMARY KEY, Name VARCHAR(50));
