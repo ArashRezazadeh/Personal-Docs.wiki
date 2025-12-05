@@ -116,3 +116,35 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.     # Header (algorithm, type)
 eyJzdWIiOiIxMjM0IiwibmFtZSI6IkpvaG4ifQ.   # Payload (data: user id, name, expiry)
 SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV         # Signature (verifies token)
 ```
+
+## what are the main return type supported by in web api ? 
+
+1. HttpResponseMessage (Low-level control)
+```csharp 
+public HttpResponseMessage Get()
+{
+    var response = Request.CreateResponse(HttpStatusCode.OK, new { Name = "John" });
+    response.Headers.Add("X-Custom", "Value");
+    response.Content.Headers.Expires = DateTimeOffset.Now.AddHours(1);
+    return response;
+}
+```
+
+2. IHttpActionResult (Preferred in Web API 2+)
+```csharp
+public IHttpActionResult Get()
+{
+    var user = new { Name = "John" };
+    
+    // Helper methods:
+    return Ok(user);                      // 200 OK
+    return NotFound();                    // 404
+    return BadRequest("Invalid data");    // 400
+    return Content(HttpStatusCode.Accepted, user); // Custom status
+    return Redirect("https://example.com"); // 302
+}
+```
+
+## What is difference between IActionResult and IHttpActionResult ? 
+`IHttpActionResult` = Web API 2 ([ASP.NET](https://asp.net/))
+`IActionResult` = [ASP.NET](https://asp.net/) Core (unified for MVC & Web API)
