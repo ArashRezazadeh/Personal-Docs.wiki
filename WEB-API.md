@@ -1,0 +1,90 @@
+## What is the difference Rest API and Web API ?
+`Web API` = Any API over web (SOAP, REST, RPC, GraphQL, etc.)
+
+`REST API` = Specific architectural style using HTTP principles
+
+REST API (Subset of Web APIs)
+* Follows REST constraints (stateless, cacheable, uniform interface)
+
+* Uses HTTP methods as verbs (`GET`, `POST`, `PUT`, `DELETE`)
+
+* Resource-based URLs (`/users/123` not `/getUser?id=123`)
+
+* Typically returns JSON/XML
+
+## What are REST guidlines ?
+1. Client-Server Architecture
+- Separation of concerns
+- UI separate from data storage
+
+2. Stateless
+- No client context stored on server between requests
+- Each request contains all needed information
+
+3. Cacheable
+- Responses must define themselves as cacheable or not
+
+4.Uniform Interface: 
+- Resource identification: Each resource has unique URI
+```txt
+/users/123         # NOT /getUser?id=123
+/users/123/orders  # Sub-resource
+```
+- Resource manipulation through representations: Client has representation (JSON/XML) of resource
+
+- Self-descriptive messages: Each message has enough info to process it
+
+- HATEOAS (Hypermedia as the Engine of Application State): Responses include links to related actions
+
+```json
+{
+  "id": 123,
+  "name": "John",
+  "_links": {
+    "self": { "href": "/users/123" },
+    "orders": { "href": "/users/123/orders" }
+  }
+}
+```
+
+5. Layered System
+* Client doesn't know if it's connecting to end server or intermediary (proxies, load balancers)
+
+RESTful HTTP Practices:
+
+```txt
+# CORRECT RESTful design
+GET    /users          # List users
+GET    /users/1        # Get user 1
+POST   /users          # Create user
+PUT    /users/1        # Update user 1 (full replace)
+PATCH  /users/1        # Partial update
+DELETE /users/1        # Delete user 1
+
+# HTTP Status Codes
+200 OK                 # Success
+201 Created            # Resource created
+204 No Content         # Success, no body
+400 Bad Request        # Client error
+404 Not Found          # Resource doesn't exist
+500 Internal Error     # Server error
+
+# Headers
+Content-Type: application/json
+Accept: application/json
+Location: /users/123   # For 201 responses
+```
+
+## what is the difference between REST and RESTful ?
+`REST` = Architectural style/constraints (the theory)
+
+`RESTful` = Implementation following REST principles (the practice)
+
+REST (The Specification)
+* Set of 6 constraints (client-server, stateless, cacheable, uniform interface, layered system, code-on-demand)
+* Academic definition by Roy Fielding
+* The "rulebook"
+
+RESTful (The Implementation)
+* API that follows REST principles
+* "REST-like" or "mostly REST-compliant"
