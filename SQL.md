@@ -500,3 +500,19 @@ Follow-up:
 (Expected: Partition switching, online index rebuilds, phased deployment)
 
 # Stored Procedure, Functions & Others
+## what is the difference between store procedure and function in Sql server?
+
+1. Return Type
+* `SP`: Can return 0, 1, or multiple values (via OUTPUT parameters)
+* `Function`: Must return a single value (scalar) or table (table-valued)
+
+2. Usage in Queries:
+* SP: Cannot be used in `SELECT`/`WHERE` clauses
+* Function: Can be used in `SELECT`, `WHERE`, `JOIN` like built-in functions
+
+3. DML Operations: 
+* `SP`: Can perform INSERT, UPDATE, DELETE, CREATE TABLE
+* `Function`: Cannot modify database state (read-only)
+
+`SP`: Supports TRY-CATCH, transactions
+`Function`: Can be used in computed columns, indexed views
