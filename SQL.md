@@ -1,4 +1,71 @@
 # Basics
+## what is a view ?
+View = Virtual table based on a SQL query result.
+
+Key Points:
+* Stored query - No physical data, runs query when accessed
+* Simplifies complexity - Hide complex joins/filters
+* Security - Restrict column/row access
+* Updatable (sometimes) - Can modify data through simple views
+* Materialized views - Some DBs cache results for performance
+
+
+## what are triggers and types of triggers ?
+`Trigger` = Automatic code that runs when a table event occurs (INSERT, UPDATE, DELETE).
+
+Types:
+
+1. DML Triggers (Data Manipulation Language)
+
+```sql
+-- AFTER TRIGGER (runs after operation)
+CREATE TRIGGER trg_AfterInsert
+ON Orders 
+AFTER INSERT
+AS
+BEGIN
+    INSERT INTO OrderLog 
+    SELECT OrderId, GETDATE() FROM inserted;
+END;
+
+-- INSTEAD OF TRIGGER (replaces operation)
+CREATE TRIGGER trg_InsteadOfDelete
+ON Employees
+INSTEAD OF DELETE
+AS
+BEGIN
+    UPDATE Employees SET IsActive = 0
+    WHERE Id IN (SELECT Id FROM deleted);
+END;
+```
+
+2. DDL Triggers (Data Definition Language)
+```sql 
+-- Runs on CREATE/ALTER/DROP
+CREATE TRIGGER trg_PreventTableDrop
+ON DATABASE
+FOR DROP_TABLE
+AS
+BEGIN
+    RAISERROR('Table drops not allowed!', 16, 1);
+    ROLLBACK;
+END;
+```
+
+3. LOGON Triggers
+```SQL 
+-- Runs on login attempt
+CREATE TRIGGER trg_RestrictLogins
+ON ALL SERVER
+FOR LOGON
+AS
+BEGIN
+    IF ORIGINAL_LOGIN() = 'Guest'
+    BEGIN
+        ROLLBACK;
+    END
+END;
+```
 
 ## what is the differences between primary key and unique key?
 
@@ -14,6 +81,7 @@ Unique Key:
 * Creates non-clustered index by default
 * Ensures column uniqueness
 
+Simple rule: PK = Main identifier, Unique = Prevent duplicate values in column.
 
 ## What is the difference between DBMS and RDBMS ?
 DBMS = Manages any data (files, documents, etc.)
