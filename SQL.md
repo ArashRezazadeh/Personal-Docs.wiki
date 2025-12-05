@@ -1,1 +1,15 @@
 # SQL 
+## What is the difference between DBMS and RDBMS ?
+DBMS = Manages any data (files, documents, etc.)
+
+```txt
+File System DBMS: Hierarchical/Network
+Example: XML files, Windows Registry
+```
+
+
+```sql
+SQL Example: 
+CREATE TABLE Users (Id INT PRIMARY KEY, Name VARCHAR(50));
+CREATE TABLE Orders (Id INT, UserId INT FOREIGN KEY REFERENCES Users(Id));
+```
