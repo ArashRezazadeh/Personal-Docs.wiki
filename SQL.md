@@ -250,3 +250,31 @@ Trade-off:
 ✅ Faster reads (SELECT, WHERE, JOIN)
 ❌ Slower writes (INSERT, UPDATE, DELETE)
 ❌ Extra disk space
+
+## what is  Clustered index ?
+Clustered Index = Determines the physical storage order of table data.
+```SQL 
+-- Creates clustered index (table physically sorted by Id)
+CREATE TABLE Users (
+    Id INT PRIMARY KEY CLUSTERED,  -- PK = clustered by default
+    Name VARCHAR(50)
+);
+```
+
+* One per table - Table data can only be physically sorted one way
+* Data IS the index - Leaf nodes contain actual row data
+* Primary key default - Usually created automatically on primary key
+
+```SQL 
+-- Without clustered index: Data stored randomly
+User Table (heap):
+[Id:3, Name:Bob] ← Random disk location
+[Id:1, Name:Alice] ← Another location  
+[Id:2, Name:Charlie] ← Different location
+
+-- With clustered index on Id: Data physically sorted
+User Table (clustered):
+[Id:1, Name:Alice] ← Physical location 1
+[Id:2, Name:Charlie] ← Physical location 2  
+[Id:3, Name:Bob] ← Physical location 3
+```
