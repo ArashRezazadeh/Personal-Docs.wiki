@@ -15,3 +15,9 @@ SQL Example:
 CREATE TABLE Users (Id INT PRIMARY KEY, Name VARCHAR(50));
 CREATE TABLE Orders (Id INT, UserId INT FOREIGN KEY REFERENCES Users(Id));
 ```
+
+Key difference:
+
+`DBMS`: Any data format, no fixed structure
+
+`RDBMS`: Tables with rows/columns, supports SQL, ACID, relationships
