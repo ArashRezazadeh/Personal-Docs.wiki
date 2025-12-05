@@ -157,3 +157,40 @@ Accept: application/json  → Returns JSON
 Accept: application/xml   → Returns XML
 Accept: text/csv         → Returns CSV (if configured)
 ```
+
+## What is MediaTypeFormatter class in Web Api ?
+`MediaTypeFormatter` = Class that serializes/deserializes data to/from HTTP messages (JSON, XML, CSV, etc.).
+
+Example (Custom CSV Formatter):
+```csharp 
+public class CsvFormatter : MediaTypeFormatter
+{
+    public CsvFormatter()
+    {
+        SupportedMediaTypes.Add(new MediaTypeHeaderValue("text/csv"));
+    }
+    
+    public override Task WriteToStreamAsync(Type type, object value, 
+        Stream stream, HttpContent content, TransportContext context)
+    {
+        // Convert object to CSV
+        var csv = ConvertToCsv(value);
+        var writer = new StreamWriter(stream);
+        return writer.WriteAsync(csv);
+    }
+    
+    public override bool CanReadType(Type type) => false; // Read-only
+    public override bool CanWriteType(Type type) => true;
+}
+```
+Register in Web API:
+
+```csharp 
+public static void Configure(HttpConfiguration config)
+{
+    config.Formatters.Add(new CsvFormatter());
+    // Now supports: Accept: text/csv
+}
+```
+
+Purpose: Extend Web API to support different data formats beyond JSON/XML.
