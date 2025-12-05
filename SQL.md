@@ -278,3 +278,58 @@ User Table (clustered):
 [Id:2, Name:Charlie] ← Physical location 2  
 [Id:3, Name:Bob] ← Physical location 3
 ```
+
+## what is  non Clustered index ?
+Non-Clustered Index = Separate structure pointing to data (like a book's index).
+```SQL 
+CREATE INDEX IX_Users_Email ON Users(Email); -- Non-clustered
+```
+
+* `Multiple allowed` - Up to 999 per table (SQL Server)
+* `Separate structure` - Contains index columns + pointer to data
+* `Faster lookups` - But extra step to fetch full row
+
+```SQL 
+-- Table (clustered on Id):
+[Id:1, Name:Alice, Email:alice@email.com]
+[Id:2, Name:Bob, Email:bob@email.com]  
+[Id:3, Name:Charlie, Email:charlie@email.com]
+
+-- Non-clustered index on Email:
+alice@email.com → Row 1
+bob@email.com → Row 2
+charlie@email.com → Row 3
+
+-- Query uses index:
+SELECT Name FROM Users WHERE Email = 'bob@email.com';
+-- 1. Look in Email index → finds Row 2 pointer
+-- 2. Follow pointer to get Name from Row 2
+```
+
+## what is the difference between the Clusterd and Non-Clusterd index ?
+<table><thead><tr><th><strong><span>Aspect</span></strong></th><th><strong><span>Clustered Index</span></strong></th><th><strong><span>Non-Clustered Index</span></strong></th></tr></thead><tbody><tr><td><strong><span>Number</span></strong></td><td><strong><span>One</span></strong><span> per table</span></td><td><strong><span>Multiple</span></strong><span> (999 in SQL Server)</span></td></tr><tr><td><strong><span>Storage</span></strong></td><td><strong><span>Data IS the index</span></strong><span> (leaf nodes = rows)</span></td><td><strong><span>Separate structure</span></strong><span> (points to data)</span></td></tr><tr><td><strong><span>Performance</span></strong></td><td><span>Faster for </span><strong><span>range queries</span></strong><span> (sequential reads)</span></td><td><span>Faster for </span><strong><span>lookup queries</span></strong></td></tr><tr><td><strong><span>Default</span></strong></td><td><span>Created on </span><strong><span>PRIMARY KEY</span></strong><span> (usually)</span></td><td><span>Created manually</span></td></tr><tr><td><strong><span>Extra Space</span></strong></td><td><strong><span>No</span></strong><span> extra (data is the index)</span></td><td><strong><span>Yes</span></strong><span> (separate index structure)</span></td></tr></tbody></table>
+
+Visual Example:
+```SQL 
+-- TABLE: Users (Clustered on Id)
+-- [Id:1, Name:Alice, Email:a@e.com] ← Physical rows sorted by Id
+-- [Id:2, Name:Bob, Email:b@e.com]
+-- [Id:3, Name:Charlie, Email:c@e.com]
+
+-- NON-CLUSTERED INDEX on Email:
+-- a@e.com → points to row 1
+-- b@e.com → points to row 2  
+-- c@e.com → points to row 3
+```
+
+Query Difference:
+```SQL 
+-- Clustered index scan (range - efficient)
+SELECT * FROM Users WHERE Id BETWEEN 10 AND 20;
+
+-- Non-clustered index seek + key lookup
+SELECT Name FROM Users WHERE Email = 'test@email.com';
+-- 1. Find email in non-clustered index
+-- 2. Get Id (clustered key)  
+-- 3. Use Id to get Name from clustered index
+```
