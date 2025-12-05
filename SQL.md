@@ -594,3 +594,48 @@ SELECT * FROM sys.dm_db_missing_index_group_stats;
 -- Blocking queries
 SELECT * FROM sys.dm_exec_requests WHERE blocking_session_id > 0;
 ```
+
+## What is a Cursor Why to avoid them?
+Cursor = Database object to iterate through rows one-by-one (like a foreach loop).
+
+```SQL
+DECLARE @Id INT, @Name VARCHAR(50);
+
+DECLARE employee_cursor CURSOR FOR
+SELECT Id, Name FROM Employees WHERE Department = 'Sales';
+
+OPEN employee_cursor;
+FETCH NEXT FROM employee_cursor INTO @Id, @Name;
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    -- Process each row individually
+    PRINT 'Processing: ' + @Name;
+    
+    -- Update/insert logic here...
+    
+    FETCH NEXT FROM employee_cursor INTO @Id, @Name;
+END;
+
+CLOSE employee_cursor;
+DEALLOCATE employee_cursor;
+```
+Problems:
+* Row-by-row processing = Thousands of times slower
+
+* Memory overhead = Holds locks longer
+
+* Blocking = Locks resources during iteration
+
+* Complexity = Error-prone, harder to maintain
+
+```SQL 
+-- CURSOR (SLOW - row-by-row)
+DECLARE cursor CURSOR FOR SELECT Id FROM Products;
+-- 1M rows = 1M individual operations
+
+-- SET-BASED (FAST - batch operation)
+UPDATE Products SET Price = Price * 1.1;
+-- 1M rows = 1 operation
+```
+
