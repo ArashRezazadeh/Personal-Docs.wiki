@@ -333,3 +333,60 @@ SELECT Name FROM Users WHERE Email = 'test@email.com';
 -- 2. Get Id (clustered key)  
 -- 3. Use Id to get Name from clustered index
 ```
+
+## We have a clustered index on OrderId (primary key). What additional indexes would you create and what type (clustered/non-clustered)? Explain your reasoning.
+
+```SQL 
+CREATE TABLE Orders (
+    OrderId INT PRIMARY KEY,
+    CustomerId INT,
+    OrderDate DATETIME,
+    TotalAmount DECIMAL(10,2),
+    Status VARCHAR(20)
+);
+
+-- Most common queries:
+-- 1. SELECT * FROM Orders WHERE OrderId = 1234; (single order lookup)
+-- 2. SELECT * FROM Orders WHERE CustomerId = 456; (all customer orders)
+-- 3. SELECT * FROM Orders WHERE OrderDate BETWEEN '2024-01-01' AND '2024-12-31';
+-- 4. SELECT * FROM Orders WHERE Status = 'Shipped' ORDER BY OrderDate DESC;
+```
+
+Answer: 
+- Keep clustered on OrderId (PK, sequential inserts, single lookups)
+- Create non-clustered on CustomerId (customer order history lookups)
+- Create non-clustered on OrderDate (date range queries)
+- Possibly composite non-clustered on (Status, OrderDate) (filter + sort pattern)
+
+## Currently there's no clustered index. Should we create one? If yes, on which column(s) and why?
+```SQL 
+CREATE TABLE Posts (
+    PostId UNIQUEIDENTIFIER DEFAULT NEWID(), -- Random GUIDs
+    UserId INT,
+    CreatedDate DATETIME DEFAULT GETDATE(),
+    Content NVARCHAR(MAX),
+    LikeCount INT
+);
+
+-- Query patterns:
+-- 1. INSERT new posts frequently (users posting)
+-- 2. SELECT * FROM Posts WHERE PostId = @id; (view single post)
+-- 3. SELECT * FROM Posts WHERE UserId = @userId ORDER BY CreatedDate DESC; (user's feed)
+-- 4. SELECT TOP 100 * FROM Posts ORDER BY CreatedDate DESC; (global feed - newest first)
+```
+
+Answer: 
+- Clustered on CreatedDate DESC - Optimizes "newest first" queries, sequential inserts at end
+- NOT on PostId (GUIDs cause fragmentation, random inserts)
+- Non-clustered on UserId for user-specific queries
+- Non-clustered on PostId for single post lookups
+
+"What if we need to change the clustered index later - what's involved?"
+(Answer: Rebuild table - expensive operation)
+
+"How would you verify if your index choice is working?"
+(Answer: Execution plans, STATISTICS IO, DMVs like sys.dm_db_index_usage_stats)
+
+"What's the impact of adding too many non-clustered indexes?"
+(Answer: Write performance degradation, storage overhead)
+
