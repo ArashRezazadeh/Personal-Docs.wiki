@@ -1,4 +1,26 @@
 # Basics
+
+## what is the difference between Having clause and where clause ?
+WHERE = Filters rows before grouping.
+```sql 
+SELECT Department, AVG(Salary) as AvgSalary
+FROM Employees
+WHERE Salary > 30000        -- Filters individual rows first
+GROUP BY Department;
+```
+
+HAVING = Filters groups after grouping.
+```sql 
+SELECT Department, AVG(Salary) as AvgSalary
+FROM Employees
+GROUP BY Department
+HAVING AVG(Salary) > 50000  -- Filters grouped results
+```
+
+`WHERE` → Works on individual rows (cannot use aggregate functions)
+
+`HAVING` → Works on grouped results (can use aggregate functions)
+
 ## what is a view ?
 View = Virtual table based on a SQL query result.
 
