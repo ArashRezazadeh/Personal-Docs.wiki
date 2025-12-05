@@ -382,11 +382,119 @@ Answer:
 - Non-clustered on PostId for single post lookups
 
 "What if we need to change the clustered index later - what's involved?"
-(Answer: Rebuild table - expensive operation)
+
+`Answer: Rebuild table - expensive operation`
 
 "How would you verify if your index choice is working?"
-(Answer: Execution plans, STATISTICS IO, DMVs like sys.dm_db_index_usage_stats)
+
+`Answer: Execution plans, STATISTICS IO, DMVs like sys.dm_db_index_usage_stats`
 
 "What's the impact of adding too many non-clustered indexes?"
-(Answer: Write performance degradation, storage overhead)
 
+`Answer: Write performance degradation, storage overhead`
+
+
+## Currently we have a clustered index on TransactionId and a non-clustered index on AccountId. The first query is still performing key lookups. What index strategy would you implement and why?
+
+```SQL 
+-- Financial Transactions Table (100M rows)
+CREATE TABLE Transactions (
+    TransactionId BIGINT IDENTITY(1,1) PRIMARY KEY,
+    AccountId INT NOT NULL,
+    TransactionDate DATETIME NOT NULL,
+    Amount DECIMAL(18,2),
+    Type CHAR(1), -- 'C'redit, 'D'ebit
+    Description NVARCHAR(200),
+    BranchId SMALLINT,
+    Status TINYINT
+);
+
+-- Most critical query (runs every 30 seconds on dashboard):
+SELECT AccountId, TransactionDate, Amount, Type
+FROM Transactions
+WHERE AccountId = @AccountId
+  AND TransactionDate >= DATEADD(DAY, -30, GETDATE())
+ORDER BY TransactionDate DESC;
+
+-- Also frequent:
+SELECT AccountId, SUM(Amount) as Total
+FROM Transactions 
+WHERE TransactionDate BETWEEN @Start AND @End
+  AND Type = 'D'
+GROUP BY AccountId
+HAVING SUM(Amount) > 10000;
+```
+
+Advanced considerations expected:
+1-Covering index option:
+`CREATE INDEX IX_Covering ON Transactions(AccountId, TransactionDate) INCLUDE (Amount, Type)`
+* If most queries only need active transactions
+* Smaller index size
+
+2-Filtered index option:
+`CREATE INDEX IX_Filtered ON Transactions(AccountId, TransactionDate DESC) WHERE Status = 1`
+* If most queries only need active transactions
+* Smaller index size
+
+3-Partitioning consideration: By TransactionDate monthly
+4-Columnstore index: If analytics queries dominate
+5-PAGE compression on non-clustered indexes
+
+
+## We're experiencing high latch contention and slow inserts during peak hours. The IX_Sensor_Time index is growing rapidly. Propose and justify an indexing strategy that balances insert performance with read requirements
+
+```SQL 
+-- IoT Sensor Data Table (1,000 inserts/sec, 24/7)
+CREATE TABLE SensorReadings (
+    ReadingId BIGINT IDENTITY(1,1),
+    SensorId INT NOT NULL,
+    ReadingTime DATETIME2(7) NOT NULL,
+    Value DECIMAL(10,4),
+    IsAnomaly BIT DEFAULT 0,
+    ProcessedTime DATETIME2(7) NULL,
+    
+    -- Current indexes:
+    CONSTRAINT PK_SensorReadings PRIMARY KEY CLUSTERED (ReadingId),
+    INDEX IX_Sensor_Time NONCLUSTERED (SensorId, ReadingTime)
+);
+
+-- Write pattern: 1,000 INSERTs/sec continuously
+INSERT INTO SensorReadings (SensorId, ReadingTime, Value) 
+VALUES (@SensorId, GETDATE(), @Value);
+
+-- Read patterns:
+-- 1. Real-time dashboard (every 10 sec):
+SELECT TOP 100 * FROM SensorReadings 
+WHERE SensorId = @SensorId 
+ORDER BY ReadingTime DESC;
+
+-- 2. Hourly batch anomaly detection:
+UPDATE SensorReadings 
+SET IsAnomaly = 1, ProcessedTime = GETDATE()
+WHERE Value > @Threshold 
+  AND ProcessedTime IS NULL;
+
+-- 3. Daily purge (archives 30+ day old data):
+DELETE FROM SensorReadings 
+WHERE ReadingTime < DATEADD(DAY, -30, GETDATE());
+```
+
+1-Change clustered index: From ReadingId (sequential hotspot) to (SensorId, ReadingTime)
+* Reduces contention by distributing inserts
+* Makes SensorId queries clustered seeks
+
+2-Partitioning: By ReadingTime (daily/monthly) with sliding window
+* Fast purging via partition switch
+* Reduces index maintenance overhead
+
+3 Filtered index for anomalies: 
+`CREATE INDEX IX_Unprocessed ON SensorReadings(Value) WHERE ProcessedTime IS NULL`
+*Small, targeted index for batch job
+
+4-Index compression: Especially on historical partitions
+5-In-memory OLTP option: For real-time inserts
+6-Columnstore archive: For historical analytics
+
+Follow-up:
+"How would you implement this change in production with minimal downtime?"
+(Expected: Partition switching, online index rebuilds, phased deployment)
