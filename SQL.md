@@ -171,3 +171,82 @@ CREATE TABLE Orders (
     OrderDate DATETIME DEFAULT GETDATE()
 );
 ```
+
+# Joins & Indexes
+## what are the types of joins  in SQL Server ?
+1. INNER JOIN (Only matching rows)
+
+2. LEFT JOIN (All left + matching right)
+` Returns all users, even without orders `
+```SQL 
+SELECT * FROM Users u
+LEFT JOIN Orders o ON u.Id = o.UserId;
+```
+
+3. RIGHT JOIN (All right + matching left)
+` Returns all orders, even without users `
+```Sql 
+SELECT * FROM Users u
+RIGHT JOIN Orders o ON u.Id = o.UserId;
+```
+
+4. FULL OUTER JOIN (All from both)
+` Returns all users AND all orders `
+```SQL 
+SELECT * FROM Users u
+FULL OUTER JOIN Orders o ON u.Id = o.UserId;
+```
+
+5. CROSS JOIN (Cartesian product)
+` All combinations: Red/Small, Red/Medium, Blue/Small... `
+```SQL 
+SELECT * FROM Colors CROSS JOIN Sizes;
+```
+
+6. SELF JOIN (Join table with itself)
+```SQL 
+SELECT e.Name Employee, m.Name Manager
+FROM Employees e
+LEFT JOIN Employees m ON e.ManagerId = m.Id;
+```
+
+## what are indexes in SQL Server ?
+Index = Database structure that speeds up data retrieval (like a book index).
+
+Example:
+```SQL 
+-- Without index: Full table scan
+SELECT * FROM Users WHERE Email = 'john@email.com';
+-- Scans all 1M rows
+
+-- Create index
+CREATE INDEX IX_Users_Email ON Users(Email);
+
+-- With index: Fast lookup
+SELECT * FROM Users WHERE Email = 'john@email.com';
+-- Finds row directly via index
+```
+
+Types:
+1. Clustered Index (Physical order)
+```SQL 
+CREATE CLUSTERED INDEX IX_Users_Id ON Users(Id);
+-- Only one per table, stores actual data sorted
+
+2. Non-Clustered Index (Separate structure)
+```SQL 
+CREATE INDEX IX_Users_Email ON Users(Email);
+CREATE INDEX IX_Users_Name ON Users(LastName, FirstName); -- Composite
+-- Multiple allowed, points to data
+```
+
+3. Unique Index (Prevents duplicates)
+
+```SQL 
+CREATE UNIQUE INDEX UQ_Users_Email ON Users(Email);
+```
+
+Trade-off:
+✅ Faster reads (SELECT, WHERE, JOIN)
+❌ Slower writes (INSERT, UPDATE, DELETE)
+❌ Extra disk space
