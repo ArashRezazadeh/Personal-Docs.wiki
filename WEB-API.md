@@ -194,3 +194,50 @@ public static void Configure(HttpConfiguration config)
 ```
 
 Purpose: Extend Web API to support different data formats beyond JSON/XML.
+
+## What are Response Codes in Web API ?
+
+1xx: Informational
+`100 Continue` - Server ready for request body
+
+`102 Processing` - Request being processed
+
+2xx: Success
+`200 OK` - Request succeeded
+
+`201 Created` - Resource created (POST success)
+
+`204 No Content` - Success but no response body
+
+`202 Accepted` - Request accepted for processing
+
+3xx: Redirection
+`301 Moved Permanently` - Resource moved permanently
+
+`302 Found` - Temporary redirect
+
+`304 Not Modified` - Cached version still valid
+
+4xx: Client Errors
+`400 Bad Request` - Invalid request syntax
+
+`401 Unauthorized` - Authentication needed
+
+`403 Forbidden` - Authenticated but no permission
+
+`404 Not Found` - Resource doesn't exist
+
+`405 Method Not Allowed` - HTTP method not supported
+
+`409 Conflict` - Resource state conflict
+
+429 Too Many Requests - Rate limiting
+
+5xx: Server Errors
+`500 Internal Server Error` - Generic server error
+
+`502 Bad Gateway` - Invalid response from upstream
+
+`503 Service Unavailable` - Server down/maintenance
+
+`504 Gateway Timeout` - Upstream timeout
