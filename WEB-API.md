@@ -88,3 +88,31 @@ REST (The Specification)
 RESTful (The Implementation)
 * API that follows REST principles
 * "REST-like" or "mostly REST-compliant"
+
+## What is Token-based authentication ?
+Client gets a token after login, uses it for subsequent requests (instead of sending credentials each time).
+
+Example (JWT Token):
+```csharp 
+// 1. Login (get token)
+POST /api/auth/login
+Body: { "username": "john", "password": "secret" }
+
+Response: {
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+}
+
+// 2. Use token in future requests
+GET /api/orders
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+
+// Server validates token without database lookup
+```
+Token Structure (JWT):
+
+```txt
+Header.Payload.Signature
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.     # Header (algorithm, type)
+eyJzdWIiOiIxMjM0IiwibmFtZSI6IkpvaG4ifQ.   # Payload (data: user id, name, expiry)
+SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV         # Signature (verifies token)
+```
