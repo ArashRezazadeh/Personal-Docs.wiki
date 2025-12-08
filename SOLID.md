@@ -73,7 +73,7 @@ else
 
 ## What is Open-Closed Principle ?
 Software entities should be open for extension but closed for modification.
-
+Simple test: Can you add new feature by only writing new code, not changing old code? If yes, follows OCP.
 SINGLE responsibility is the prerequisite for OCP.
 
 * Open for extension = Can add new functionality
