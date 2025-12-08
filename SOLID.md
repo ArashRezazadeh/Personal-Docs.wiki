@@ -141,3 +141,91 @@ public class SuperVipDiscount : DiscountStrategy  // ✅ EXTENSION
 }
 // ✅ DiscountCalculator works with SuperVipDiscount WITHOUT changes!
 ```
+
+## What is Liskov Substitution Principle ?
+Subtypes must be substitutable for their base types without breaking the program.If you replace parent with child and the program behaves unexpectedly, violates LSP. Should be seamless substitution.
+
+`If class B inherits from class A, you should be able to use B anywhere you use A without knowing the difference.`
+
+**Bad Example ** :
+```C#
+public class Rectangle
+{
+    public virtual int Width { get; set; }
+    public virtual int Height { get; set; }
+    
+    public int Area => Width * Height;
+}
+
+public class Square : Rectangle  // ❌ Square IS-A Rectangle?
+{
+    public override int Width
+    {
+        get => base.Width;
+        set { base.Width = value; base.Height = value; } // Breaks expectation!
+    }
+    
+    public override int Height
+    {
+        get => base.Height;
+        set { base.Height = value; base.Width = value; } // Breaks expectation!
+    }
+}
+
+// Usage that BREAKS:
+void TestRectangle(Rectangle rect)
+{
+    rect.Width = 5;
+    rect.Height = 4;
+    
+    // Expectation: Area = 20 (5 * 4)
+    Console.WriteLine($"Area: {rect.Area}");
+    
+    // With Rectangle: Area = 20 ✓
+    // With Square: Area = 16 (sets both to 4!) ❌ BROKEN!
+}
+
+TestRectangle(new Rectangle()); // Works: Area = 20
+TestRectangle(new Square());    // Fails: Area = 16 (unexpected!)
+```
+**Good Example ** :
+```C#
+// Solution 1: Separate inheritance
+public abstract class Shape
+{
+    public abstract int Area { get; }
+}
+
+public class Rectangle : Shape
+{
+    public int Width { get; set; }
+    public int Height { get; set; }
+    public override int Area => Width * Height;
+}
+
+public class Square : Shape
+{
+    public int Side { get; set; }
+    public override int Area => Side * Side;
+}
+
+// Solution 2: Interface segregation
+public interface IShape { int Area { get; } }
+
+public interface IRectangle : IShape 
+{ 
+    int Width { get; set; } 
+    int Height { get; set; } 
+}
+
+public interface ISquare : IShape 
+{ 
+    int Side { get; set; } 
+}
+
+// Now both can be substituted as IShape
+void PrintArea(IShape shape)
+{
+    Console.WriteLine(shape.Area); // Works for ANY shape
+}
+```
