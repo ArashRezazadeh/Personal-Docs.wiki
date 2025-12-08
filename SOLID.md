@@ -229,3 +229,104 @@ void PrintArea(IShape shape)
     Console.WriteLine(shape.Area); // Works for ANY shape
 }
 ```
+What is Interface Segregation Principle ?
+
+Clients shouldn't be forced to depend on interfaces they don't use. 
+or other definition : 
+Does implementing an interface require writing empty methods or throwing exceptions? If yes, violates ISP.
+
+Solution: Create small, specific interfaces instead of one large "fat" interface.
+
+**Bad Example**: 
+```C#
+// ❌ FAT interface - does too much
+public interface IWorker
+{
+    void Work();
+    void Eat();
+    void Sleep();
+    void Code();
+    void Design();
+    void Test();
+}
+
+// Classes must implement ALL methods, even if irrelevant
+public class Programmer : IWorker
+{
+    public void Work() { /* OK */ }
+    public void Eat() { /* OK */ }
+    public void Sleep() { /* OK */ }
+    public void Code() { /* OK */ }
+    public void Design() { /* ❌ Programmers don't design! */ }
+    public void Test() { /* ❌ Programmers don't test! */ }
+}
+
+public class Tester : IWorker
+{
+    public void Work() { /* OK */ }
+    public void Eat() { /* OK */ }
+    public void Sleep() { /* OK */ }
+    public void Code() { /* ❌ Testers don't code! */ }
+    public void Design() { /* ❌ Testers don't design! */ }
+    public void Test() { /* OK */ }
+}
+```
+
+**Good Example**:
+```C#
+// ✅ SMALL, FOCUSED interfaces
+public interface IWorker
+{
+    void Work();
+}
+
+public interface IEater
+{
+    void Eat();
+}
+
+public interface ISleeper
+{
+    void Sleep();
+}
+
+public interface ICoder
+{
+    void Code();
+}
+
+public interface IDesigner
+{
+    void Design();
+}
+
+public interface ITester
+{
+    void Test();
+}
+
+// Classes implement ONLY what they need
+public class Programmer : IWorker, IEater, ISleeper, ICoder
+{
+    public void Work() { /* OK */ }
+    public void Eat() { /* OK */ }
+    public void Sleep() { /* OK */ }
+    public void Code() { /* OK */ }
+    // No Design() or Test() methods needed!
+}
+
+public class Tester : IWorker, IEater, ISleeper, ITester
+{
+    public void Work() { /* OK */ }
+    public void Eat() { /* OK */ }
+    public void Sleep() { /* OK */ }
+    public void Test() { /* OK */ }
+    // No Code() or Design() methods needed!
+}
+
+public class Robot : IWorker, ICoder  // Robots don't eat or sleep!
+{
+    public void Work() { /* OK */ }
+    public void Code() { /* OK */ }
+}
+```
