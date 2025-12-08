@@ -330,3 +330,90 @@ public class Robot : IWorker, ICoder  // Robots don't eat or sleep!
     public void Code() { /* OK */ }
 }
 ```
+## What is Dependency Inversion Principle ?
+High-level modules shouldn't depend on low-level modules. Both should depend on abstractions.
+or :
+Can you change the database/email provider/service without modifying your business logic classes? If yes, follows DIP
+
+Depend on interfaces/abstractions, not concrete implementations.
+
+**Bad Example**
+```C#
+// ❌ HIGH-LEVEL depends on LOW-LEVEL concretions
+public class OrderService  // High-level (business logic)
+{
+    private SqlDatabase _database = new SqlDatabase(); // ❌ Direct dependency
+    
+    public void ProcessOrder(Order order)
+    {
+        _database.Save(order);  // Tight coupling to SQL Server
+    }
+}
+
+public class SqlDatabase  // Low-level (implementation detail)
+{
+    public void Save(Order order)
+    {
+        // SQL Server specific code
+    }
+}
+```
+
+**Good Example**:
+```C# 
+// 1. ABSTRACTION (interface) that both depend on
+public interface IOrderRepository
+{
+    void Save(Order order);
+}
+
+// 2. HIGH-LEVEL depends on ABSTRACTION
+public class OrderService  // Business logic
+{
+    private readonly IOrderRepository _repository;
+    
+    // ✅ DEPENDENCY INJECTED via abstraction
+    public OrderService(IOrderRepository repository)
+    {
+        _repository = repository;  // Depends on interface, not concrete class
+    }
+    
+    public void ProcessOrder(Order order)
+    {
+        _repository.Save(order);  // Doesn't care about implementation
+    }
+}
+
+// 3. LOW-LEVEL depends on SAME ABSTRACTION
+public class SqlOrderRepository : IOrderRepository  // SQL implementation
+{
+    public void Save(Order order)
+    {
+        // SQL Server specific code
+    }
+}
+
+public class MongoOrderRepository : IOrderRepository  // MongoDB implementation
+{
+    public void Save(Order order)
+    {
+        // MongoDB specific code
+    }
+}
+
+public class TestOrderRepository : IOrderRepository  // Test/Mock implementation
+{
+    public void Save(Order order)
+    {
+        // In-memory for testing
+    }
+}
+
+// 4. CONFIGURATION (Composition Root) decides implementation
+var sqlRepo = new SqlOrderRepository();
+var orderService = new OrderService(sqlRepo);  // Inject dependency
+
+// OR switch implementations easily:
+var mongoRepo = new MongoOrderRepository();
+var orderService = new OrderService(mongoRepo);  // Same OrderService works!
+```
