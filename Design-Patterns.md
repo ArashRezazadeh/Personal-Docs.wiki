@@ -140,7 +140,9 @@ public abstract class DocumentCreator {
     }
 }
 
-### **Concrete Creators**
+
+```
+**Concrete Creators**
 ```csharp
 public class WordCreator : DocumentCreator {
     public override Document CreateDocument() {
@@ -154,8 +156,9 @@ public class PdfCreator : DocumentCreator {
     }
 }
 
-### **Usage - Client Doesn't Know Concrete Type**
+
 ```
+**Usage - Client Doesn't Know Concrete Type**
 ```csharp
 DocumentCreator creator = new PdfCreator(); // Or WordCreator
 Document doc = creator.CreateDocument(); // Factory method does creation
