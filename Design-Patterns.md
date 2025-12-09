@@ -155,6 +155,7 @@ public class PdfCreator : DocumentCreator {
 }
 
 ### **Usage - Client Doesn't Know Concrete Type**
+```
 ```csharp
 DocumentCreator creator = new PdfCreator(); // Or WordCreator
 Document doc = creator.CreateDocument(); // Factory method does creation
