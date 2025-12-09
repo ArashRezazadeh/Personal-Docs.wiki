@@ -110,3 +110,53 @@ services.AddSingleton<IConfiguration, AppConfig>();
 
 **WARNING**:
 `Singleton guarantees single instance, but use carefully - can become "global variable" anti-pattern.`
+
+## How Factory Method pattern (creational) will help us to fix the issues ?
+**Factory Method Pattern Fixes**: Object creation tied to concrete types, violating Open/Closed principle.
+
+**Problem: New Product = Modify Client Code**
+```csharp
+// Client code picks concrete class
+public Document CreateDocument(string type) {
+    switch(type) {
+        case "Word": return new WordDocument();  // Direct creation
+        case "PDF": return new PdfDocument();    // Hard-coded
+        case "Excel": return new ExcelDocument(); // New type? Modify here!
+    }
+}
+// Adding "PowerPoint" requires changing this method
+```
+
+**Solution: Delegate Creation to Subclasses**
+```csharp 
+public abstract class DocumentCreator {
+    // Factory Method - subclasses implement
+    public abstract Document CreateDocument();
+    
+    public void Process() {
+        Document doc = CreateDocument(); // Uses factory method
+        doc.Generate();
+        doc.Save();
+    }
+}
+
+### **Concrete Creators**
+```csharp
+public class WordCreator : DocumentCreator {
+    public override Document CreateDocument() {
+        return new WordDocument(); // Creation logic here
+    }
+}
+
+public class PdfCreator : DocumentCreator {
+    public override Document CreateDocument() {
+        return new PdfDocument(); // Different creation
+    }
+}
+
+### **Usage - Client Doesn't Know Concrete Type**
+```csharp
+DocumentCreator creator = new PdfCreator(); // Or WordCreator
+Document doc = creator.CreateDocument(); // Factory method does creation
+// Client code works with Document abstraction
+```
