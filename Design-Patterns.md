@@ -164,3 +164,5 @@ DocumentCreator creator = new PdfCreator(); // Or WordCreator
 Document doc = creator.CreateDocument(); // Factory method does creation
 // Client code works with Document abstraction
 ```
+
+## how Abstract Factory design pattern will help
