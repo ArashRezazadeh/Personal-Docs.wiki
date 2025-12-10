@@ -28,6 +28,7 @@
 ***
 
 **3. Behavioral Patterns**: 
+
 ` To increase flexibility in carrying out communication and to delegate responsibilities among objects`
 
 * `Observer`: Defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.
