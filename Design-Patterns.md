@@ -169,3 +169,29 @@ Document doc = creator.CreateDocument(); // Factory method does creation
 **Abstract Factory Pattern Fixes**: Creating families of related/dependent objects without specifying their concrete classes.
 
 Database Provider Factory (ADO.NET Style)
+```csharp
+public interface IDbFactory {
+    IDbConnection CreateConnection();
+    IDbCommand CreateCommand();
+    IDbDataAdapter CreateDataAdapter();
+}
+
+public class SqlServerFactory : IDbFactory {
+    public IDbConnection CreateConnection() => new SqlConnection();
+    public IDbCommand CreateCommand() => new SqlCommand();
+    public IDbDataAdapter CreateDataAdapter() => new SqlDataAdapter();
+}
+
+public class OracleFactory : IDbFactory {
+    public IDbConnection CreateConnection() => new OracleConnection();
+    public IDbCommand CreateCommand() => new OracleCommand();
+    public IDbDataAdapter CreateDataAdapter() => new OracleDataAdapter();
+}
+
+// Usage - switch database providers easily
+IDbFactory dbFactory = new SqlServerFactory(); // Change to OracleFactory
+using (var conn = dbFactory.CreateConnection()) {
+    var cmd = dbFactory.CreateCommand();
+    // All SQL Server or all Oracle objects
+}
+```
