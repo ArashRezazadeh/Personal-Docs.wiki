@@ -317,3 +317,88 @@ class LoggerAdapter implements ILogger {
 }
 
 ```
+
+## how would "Decorator" design pattern will help ?
+
+Decorator Pattern Fixes: The need to dynamically add/remove responsibilities to objects without changing their structure or creating numerous subclasses.
+Problem: Class Explosion
+```csharp
+// Inheritance creates too many classes
+public abstract class Coffee { }
+public class BasicCoffee : Coffee { }
+public class MilkCoffee : BasicCoffee { }
+public class SugarCoffee : BasicCoffee { }
+public class MilkSugarCoffee : BasicCoffee { } // Combinatorial explosion!
+public class WhippedCreamMilkSugarCoffee : BasicCoffee { } // More!
+// 2ⁿ combinations for n features = impossible!
+```
+
+**Solution: Wrap with Decorators**
+
+```c#
+public interface ICoffee {
+    string Description { get; }
+    decimal Cost { get; }
+}
+
+// Concrete Component
+public class BasicCoffee : ICoffee {
+    public string Description => "Basic Coffee";
+    public decimal Cost => 5.00m;
+}
+
+// Base Decorator
+public abstract class CoffeeDecorator : ICoffee {
+    protected readonly ICoffee _coffee;
+    
+    protected CoffeeDecorator(ICoffee coffee) {
+        _coffee = coffee;
+    }
+    
+    public virtual string Description => _coffee.Description;
+    public virtual decimal Cost => _coffee.Cost;
+}
+
+
+```
+
+**Concrete Decorators**
+
+```c#
+public class MilkDecorator : CoffeeDecorator {
+    public MilkDecorator(ICoffee coffee) : base(coffee) { }
+    
+    public override string Description => _coffee.Description + ", Milk";
+    public override decimal Cost => _coffee.Cost + 1.00m;
+}
+
+public class SugarDecorator : CoffeeDecorator {
+    public SugarDecorator(ICoffee coffee) : base(coffee) { }
+    
+    public override string Description => _coffee.Description + ", Sugar";
+    public override decimal Cost => _coffee.Cost + 0.50m;
+}
+
+public class WhippedCreamDecorator : CoffeeDecorator {
+    public WhippedCreamDecorator(ICoffee coffee) : base(coffee) { }
+    
+    public override string Description => _coffee.Description + ", Whipped Cream";
+    public override decimal Cost => _coffee.Cost + 2.00m;
+}
+
+```
+
+Usage: 
+```c#
+ICoffee coffee = new BasicCoffee();            // $5.00
+coffee = new MilkDecorator(coffee);            // + $1.00 = $6.00
+coffee = new SugarDecorator(coffee);           // + $0.50 = $6.50
+coffee = new WhippedCreamDecorator(coffee);    // + $2.00 = $8.50
+
+Console.WriteLine($"{coffee.Description}: ${coffee.Cost}");
+// Output: "Basic Coffee, Milk, Sugar, Whipped Cream: $8.50"
+
+// Different combinations without new classes
+ICoffee another = new SugarDecorator(new BasicCoffee());  // Just sugar: $5.50
+ICoffee fancy = new WhippedCreamDecorator(new MilkDecorator(new BasicCoffee())); // $8.00
+```
