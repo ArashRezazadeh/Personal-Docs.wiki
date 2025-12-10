@@ -277,3 +277,42 @@ Pizza veggiePizza = new PizzaBuilder()
     .AddPeppers()
     .Build();
 ```
+
+ 
+# Structural Patterns :
+
+## how would "Adapter" design pattern will help ?
+The Adapter design pattern helps when two parts of your system should work together but don’t match structurally or behaviorally. It provides a clean, maintainable way to integrate incompatible interfaces without modifying existing code.
+
+Avoids conditional logic everywhere
+```ts
+Avoids conditional logic everywhere
+```
+
+Suppose your app expects:
+```ts 
+interface ILogger {
+  log(message: string): void;
+}
+
+```
+But you want to use a third-party logger:
+```ts
+class ThirdPartyLogger {
+  write(msg: string) {
+    console.log("TP:", msg);
+  }
+}
+
+```
+Adapter:
+```ts
+class LoggerAdapter implements ILogger {
+  constructor(private tpLogger: ThirdPartyLogger) {}
+
+  log(message: string): void {
+    this.tpLogger.write(message);
+  }
+}
+
+```
