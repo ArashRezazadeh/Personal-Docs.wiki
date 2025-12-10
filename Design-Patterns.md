@@ -40,7 +40,9 @@
 
 * `Template Method`: Defines the skeleton of an algorithm in an operation, deferring some steps to subclasses. It lets subclasses redefine certain steps without changing the algorithm's structure.
 
-## how Singletone pattern (creational) will help us to fix the issues ?
+# Creational Patterns:
+
+## how Singletone pattern will help us to fix the issues ?
 **Problems It Solves**:
 1-Uncontrolled Multiple Instances
 ```csharp 
