@@ -165,4 +165,7 @@ Document doc = creator.CreateDocument(); // Factory method does creation
 // Client code works with Document abstraction
 ```
 
-## how Abstract Factory design pattern will help
+## how Abstract Factory design pattern will help ?
+**Abstract Factory Pattern Fixes**: Creating families of related/dependent objects without specifying their concrete classes.
+
+Database Provider Factory (ADO.NET Style)
