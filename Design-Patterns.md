@@ -199,7 +199,7 @@ using (var conn = dbFactory.CreateConnection()) {
 ## how would "Builder" design pattern will help ?
 **Builder Pattern Fixes**: Complex object construction with many optional/mandatory parameters, especially when objects have multiple representations.
 
-** Problem: Telescoping Constructors **
+**Problem: Telescoping Constructors**
 ```csharp 
 // Nightmare constructors
 public class Pizza {
@@ -215,4 +215,63 @@ var pizza = new Pizza("Large", true, false, true, false, true, false, true);
 // What does 'false' at position 3 mean? Unclear!
 ```
 
-** Solution **
+**Solution**: 
+**1- Builder Interface**: 
+```csharp
+public interface IPizzaBuilder {
+    IPizzaBuilder SetSize(string size);
+    IPizzaBuilder AddCheese();
+    IPizzaBuilder AddPepperoni();
+    IPizzaBuilder AddMushrooms();
+    IPizzaBuilder AddOnions();
+    IPizzaBuilder AddPeppers();
+    Pizza Build();
+}
+```
+**2- Concrete Builder**:
+```csharp
+public class PizzaBuilder : IPizzaBuilder {
+    private Pizza _pizza = new Pizza();
+    
+    public IPizzaBuilder SetSize(string size) {
+        _pizza.Size = size;
+        return this;
+    }
+    
+    public IPizzaBuilder AddCheese() {
+        _pizza.HasCheese = true;
+        return this;
+    }
+    
+    public IPizzaBuilder AddPepperoni() {
+        _pizza.Toppings.Add("Pepperoni");
+        return this;
+    }
+    
+    public Pizza Build() {
+        ValidatePizza(); // Business rules here
+        return _pizza;
+    }
+}
+```
+**Usage**:
+
+```csharp 
+// Clear, readable, self-documenting
+Pizza pizza = new PizzaBuilder()
+    .SetSize("Large")
+    .AddCheese()
+    .AddPepperoni()
+    .AddMushrooms()
+    .AddOnions()
+    .Build();
+
+// Different configurations easily
+Pizza veggiePizza = new PizzaBuilder()
+    .SetSize("Medium")
+    .AddCheese()
+    .AddMushrooms()
+    .AddOnions()
+    .AddPeppers()
+    .Build();
+```
