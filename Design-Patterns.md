@@ -195,3 +195,24 @@ using (var conn = dbFactory.CreateConnection()) {
     // All SQL Server or all Oracle objects
 }
 ```
+
+## how would "Builder" design pattern will help ?
+**Builder Pattern Fixes**: Complex object construction with many optional/mandatory parameters, especially when objects have multiple representations.
+
+** Problem: Telescoping Constructors **
+```csharp 
+// Nightmare constructors
+public class Pizza {
+    public Pizza(string size) { /* ... */ }
+    public Pizza(string size, bool cheese) { /* ... */ }
+    public Pizza(string size, bool cheese, bool pepperoni) { /* ... */ }
+    public Pizza(string size, bool cheese, bool pepperoni, bool mushrooms) { /* ... */ }
+    // 10+ parameters? Unreadable!
+}
+
+// Usage: Which parameter is which?
+var pizza = new Pizza("Large", true, false, true, false, true, false, true);
+// What does 'false' at position 3 mean? Unclear!
+```
+
+** Solution **
