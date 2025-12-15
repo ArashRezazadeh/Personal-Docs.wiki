@@ -19,3 +19,19 @@ const replacePersianWithArabic = (str = "") => {
     .replaceAll(/ک/g, "ك");
 };
 ```
+
+## Javascript Module Structure: 
+```js
+function moduleName() { 
+   function funcNo1(text: string): string[] {}
+   async funcNo1Async(
+    text: string,
+  ): Promise<Props> {
+    return await someFunc();
+  }
+
+  return {
+    funcNo1,
+  };
+}
+```
