@@ -49,9 +49,12 @@ import {
   JalaliLocaleListener,
 } from "antd-jalali";
 
+const locValue = value ? gregorianYmdToJalaliYmd(value) : null;
+      return (
         <>
           <JalaliLocaleListener />
           <JalaliDatePicker
+            // value={locValue}
             onChange={(value: any, dateString: string) => {
               const d: Date = value.toDate(); // or value.$d
 
@@ -60,10 +63,32 @@ import {
               const dd = String(d.getDate()).padStart(2, "0");
 
               const gregorian = `${yyyy}/${mm}/${dd}`;
-              console.log(gregorian);
-              onChange(dateString, dateString);
+
+              onChange(gregorian, dateString);
             }}
           />
         </>
+      );
+
+function gregorianYmdToJalaliYmd(greg: string) {
+  const [y, m, d] = greg.split("/").map(Number);
+
+  // Create a UTC date to avoid local timezone shifting the day
+  const dt = new Date(Date.UTC(y, m - 1, d));
+
+  const fmt = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "UTC",
+  });
+
+  const parts = fmt.formatToParts(dt);
+  const yy = parts.find((p) => p.type === "year")?.value;
+  const mm = parts.find((p) => p.type === "month")?.value;
+  const dd = parts.find((p) => p.type === "day")?.value;
+
+  return `${yy}/${mm}/${dd}`; // e.g. 1404/09/11
+}
 
 ```
