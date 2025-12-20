@@ -35,3 +35,35 @@ function moduleName() {
   };
 }
 ```
+
+
+# Ant Design
+
+## JalaliDatePicker
+npm i antd-jalali@v2
+
+```tsx 
+import dayjs, { Dayjs } from "dayjs";
+import {
+  DatePicker as JalaliDatePicker,
+  JalaliLocaleListener,
+} from "antd-jalali";
+
+        <>
+          <JalaliLocaleListener />
+          <JalaliDatePicker
+            onChange={(value: any, dateString: string) => {
+              const d: Date = value.toDate(); // or value.$d
+
+              const yyyy = d.getFullYear();
+              const mm = String(d.getMonth() + 1).padStart(2, "0");
+              const dd = String(d.getDate()).padStart(2, "0");
+
+              const gregorian = `${yyyy}/${mm}/${dd}`;
+              console.log(gregorian);
+              onChange(dateString, dateString);
+            }}
+          />
+        </>
+
+```
