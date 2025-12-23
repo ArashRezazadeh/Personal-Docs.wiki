@@ -72,3 +72,150 @@ import {
         </>
 
 ```
+
+# React
+## Forms: 
+ by using this practice, we will have a form container, each input will trigger only when its value, placeholder, visibility and ... will changes, regardless other changes in the form
+```tsx
+      <GreenFormContainer
+        formInfo={formInfo as FormInfoProps}
+        formInputs={formInputs}
+        renderField={(item) => {
+          const field = formData?.[item.id] ?? DEFAULT_DATA;
+
+          return (
+            <FormComponentConnector
+              key={item.id}
+              item={item}
+              value={field.value}
+              visible={true}
+              placeholder={field.placeholder}
+              required={field.required}
+              onChange={onChange}
+            />
+          );
+        }}
+      />
+```
+
+```tsx 
+interface Props {
+  titlePosition?: caption_position;
+  formInfo: FormInfoProps;
+  formInputs: ComponentProps[];
+  renderField: (item: FormComponentRenderProps) => React.ReactNode;
+}
+
+const GreenFormContainer: FC<Props> = ({
+  titlePosition = caption_position.TOP,
+  formInfo,
+  formInputs,
+  renderField,
+}) => {
+  const { structure, gridTemplateColumns } = useMemo(() => {
+    const generator = formGridSystem(
+      formInfo?.columnCount as number,
+      formInputs
+    );
+
+    return {
+      structure: generator.generateFormStructure(),
+      gridTemplateColumns: generator.generateGridTemplateColumns(),
+    };
+  }, []);
+
+  return (
+    <div className="form-container">
+      <div className="form-landing">
+        <div className="form-inputs-container">
+          <div
+            className="grid-container component__scale--descktop1 "
+            style={{
+              display: "grid",
+              gridTemplateColumns: gridTemplateColumns,
+              rowGap: "5px",
+              columnGap: "5px",
+            }}
+          >
+            {structure.map((item: FormComponentRenderProps, index) => {
+              return (
+                <InputsCaptionWrapper
+                  hasCaption={
+                    ![componentTypeEnum.checkBox].includes(item.typeId)
+                  }
+                  key={`${index}-input`}
+                  titlePosition={titlePosition}
+                  caption={item.caption}
+                  colSpan={item.colSpan}
+                >
+                  {renderField(item)}
+                </InputsCaptionWrapper>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+```
+
+```tsx
+
+export const DEFAULT_DATA = {
+  value: null,
+  placeholder: null,
+  required: false,
+  visible: true,
+  inputName: null,
+};
+
+interface FormComponentConnectorProps extends ComponentDataProps {
+  item: FormComponentRenderProps;
+  onChange: (id: number, value: any, placeholder: string | null) => void;
+}
+
+export const FormComponentConnector = React.memo(
+  function FormComponentConnector({
+    item,
+    placeholder,
+    required,
+    value,
+    visible,
+    onChange,
+  }: FormComponentConnectorProps) {
+    const langId = "FA";
+
+    return (
+      <ConfigProvider
+        locale={langId === "FA" ? { ...faIR } : { ...enUS }}
+        direction={langId === "FA" ? "rtl" : "ltr"}
+      >
+        <FormComponentSelector
+          id={item.id as number}
+          type={item.typeId}
+          caption={item.caption}
+          inputName={item.inputName}
+          value={value}
+          placeholder={placeholder as string}
+          required={required}
+          onChangeHandler={onChange}
+        />
+      </ConfigProvider>
+    );
+  },
+  (prev, next) => {
+    return (
+      prev.item.id === next.item.id &&
+      prev.item.typeId === next.item.typeId &&
+      prev.onChange === next.onChange &&
+      prev.value === next.value &&
+      prev.placeholder === next.placeholder &&
+      prev.required === next.required
+    );
+  }
+);
+
+
+```
