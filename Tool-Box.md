@@ -1,3 +1,76 @@
+# .NET:
+## connectionstring and how to check it 
+
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=########;Database=######;User Id=#######r;Password=#####;TrustServerCertificate=true;"
+  }
+}
+```
+
+how to check it in program.cs: 
+
+```C# 
+app.MapGet("/check-database", async () =>
+{
+    try
+    {
+        // Get connection string from configuration
+        var connectionString = app.Configuration.GetConnectionString("DefaultConnection");
+        
+        if (string.IsNullOrEmpty(connectionString))
+        {
+            return Results.Problem(
+                title: "Configuration Error",
+                detail: "Connection string 'DefaultConnection' is not configured in appsettings.json",
+                statusCode: StatusCodes.Status500InternalServerError
+            );
+        }
+
+        // Test the database connection
+        using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync();
+        
+        // Optional: Execute a simple query to verify the database is accessible
+        using var command = new SqlCommand("SELECT 1", connection);
+        var result = await command.ExecuteScalarAsync();
+        
+        return Results.Ok(new 
+        {
+            message = "Database connection successful",
+            database = connection.Database,
+            server = connection.DataSource,
+            connectionState = connection.State.ToString()
+        });
+    }
+    catch (SqlException sqlEx)
+    {
+        return Results.Problem(
+            title: "Database Connection Error",
+            detail: $"SQL Server error: {sqlEx.Message}",
+            statusCode: StatusCodes.Status503ServiceUnavailable
+        );
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(
+            title: "Unexpected Error",
+            detail: $"Error: {ex.Message}",
+            statusCode: StatusCodes.Status500InternalServerError
+        );
+    }
+})
+.WithName("check-database");
+```
+
 # Javascript :
 
 ## replacePersianWithLatin: 
