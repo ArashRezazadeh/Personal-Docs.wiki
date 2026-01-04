@@ -1,4 +1,4 @@
-#Calendar: 
+# Calendar: 
 ```tsx
 const CalendarAsReport: FC<Props> = ({ height, fromDate, toDate }) => {
   // NOTE: we can change the "calendarModule" function to create days base on our logic
